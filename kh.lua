@@ -12487,6 +12487,25 @@ do
         ["Tilt Yaw"] = "左右傾斜",
         ["Tilt Pitch"] = "上下傾斜",
         ["Ammo"] = "彈藥",
+        ["Mantis"] = "螳螂",
+        ["Held"] = "已站穩",
+        ["Shots"] = "發",
+        ["Kills"] = "擊殺",
+        ["idle"] = "關閉",
+        ["void"] = "虛空",
+        ["arming"] = "就位中",
+        ["armed"] = "埋伏中",
+        ["strike"] = "出手",
+        ["panic"] = "被打到,撤",
+        ["outgunned"] = "血低,武器殺不死,撤",
+        ["dry"] = "打不中,停火",
+        ["hold fire"] = "領先,不打",
+        ["start delay"] = "回合開場等待",
+        ["swap"] = "換武器",
+        ["reload"] = "換彈",
+        ["empty"] = "沒子彈",
+        ["no spot"] = "沒有埋伏點",
+        ["Mantis: stands still in cover on one spot and kills other ragebots in the moment they have to hold still to land their own shot. Never teleports onto its target."] = "螳螂:在掩體後固定站一個點不動,等對方的暴力自瞄為了打中人必須站定的那一瞬間把他殺掉。不會傳送到目標身上。",
         ["Health"] = "血量",
         ["Shield"] = "護盾",
         ["Shown only when the game exposes a shield / armor value"] = "只有遊戲有護盾/護甲數值時才會顯示",
@@ -77748,7 +77767,7 @@ return ie.c
 end
 end
 do -- ih
-local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it.",Options={"Original","UE","k8x","Careful","FWUE"},Labels={Original="KH",UE="UE",k8x="k8x",Careful="Careful",FWUE="FW UE trash kh"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddSlider({Label="Stability",Min=0,Max=1.5,Step=0.001,Config={"Ragebot","Stability"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-30,Max=30,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-30,Max=30,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;return function(W)local style=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8x=picked=="k8x";local isCareful=picked=="Careful";local isEmpty=picked=="FWUE";khSection:SetVisible(not isUE and not isK8x and not isCareful and not isEmpty);evasionSection:SetVisible(not isUE and not isK8x and not isCareful and not isEmpty);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isEmpty and not isK8x);hudSection:SetVisible(not isEmpty);fwSection:SetVisible(picked=="FWUE");end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
+local function fn35() tbl17 .aE();local cfgd= tbl17 .bG();local I= tbl17 .h6();local function l(W)I(W,"Enable Ragebot",{"Always","Toggle","Hold"},{"Ragebot"},true);local style=W:AddDropdown({Label="Ragebot Style",Tooltip="Mantis: stands still in cover on one spot and kills other ragebots in the moment they have to hold still to land their own shot. Never teleports onto its target. KH: Kicia's own ragebot. UE: the Unnamed Enhancements ragebot (void spam, backstab, gun and light attack). Picking UE hides the KH settings. Auto: plays as KH until the Hacker Detector flags an enemy, then switches this dropdown to FW UE and stays there. Careful: the LY hub's own ragebot in its Careful mode (its own targeting, teleport attack, evasion and reloads). Careful Settings, Weapon Strategy and Target HUD apply to it.",Options={"Original","UE","k8x","Careful","FWUE","Mantis"},Labels={Original="KH",UE="UE",k8x="k8x",Careful="Careful",FWUE="FW UE trash kh",Mantis="Mantis"},Config={"Ragebot","KnifeMode"}});W:AddToggle({Label="Round Start Delay",Tooltip="At the start of a round, hide in the void for a random 1-6 s first, then start attacking. Applies to every Ragebot Style.",Config={"Ragebot","StartDelay"}});W:AddDropdown({Label="Target Order",Tooltip="Hackers first: shoot players the Hacker Detector flagged before everyone else. Legit first: shoot unflagged players first; flagged hackers only once no legit target is left. Off: normal priority.",Options={"Off","HackersFirst","LegitFirst"},Labels={HackersFirst="Hackers first",LegitFirst="Legit first"},Config={"Ragebot","TargetOrder"}});W:AddToggle({Label="Evade When Target Hacking",Tooltip="Hold fire completely while a flagged enemy hacker is alive AND your team's total HP (you included) is above the enemy team's total HP: no target is picked (only evasion runs), so the round can run out on HP. Attacks again once your team drops to their total or the hacker is gone.",Config={"Ragebot","EvadeWhenHacking"}});W:AddButton({Label="Clear Hacker Tags",OnClick=function()local d=K.HackerDetector;local ok,n=pcall(function()return d and d:ClearTags() or nil;end);local text=(not ok or n==nil) and "Hacker detector is not ready" or string.format("Cleared %d hacker tag(s)",n);pcall(function()tbl17.aB().get():Notify(text);end);end});return style;end;local function kf(W)W:AddToggle({Label="Detect Knife",Config={"Ragebot","DetectKnife"}});W:AddSlider({Label="Stability",Min=0,Max=1.5,Step=0.001,Config={"Ragebot","Stability"}});W:AddSlider({Label="Shoot Frames",Min=1,Max=5,Config={"Ragebot","ShootFrames"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-30,Max=30,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function cf(W)W:AddToggle({Label="Evade Between Shots",Tooltip="Slow weapons (shotgun, sniper, knife): evade in the gaps instead of standing on the target",Config={"Ragebot","Careful","EvadeBetweenShots"}});W:AddToggle({Label="Attack After Enemy",Tooltip="Only attack an enemy right after it fired or swung, or while its weapon cools down or reloads: go to it, shoot as much as fits and go back to the void just before its weapon can fire again. Weapons with a cooldown under the attack prep (rifles, SMGs, pistols) are only answered on the last shot of the magazine.",Config={"Ragebot","Careful","RetaliateOnly"}});W:AddToggle({Label="Idle Attack",Tooltip="An enemy that has not fired for the Idle Time is attacked normally. When it fires, Attack After Enemy / Hit And Run take over again.",Config={"Ragebot","Careful","IdleAttack"}});W:AddToggle({Label="Custom Attack Height",Tooltip="Off: the fixed stand height (0.7 below the head hitbox of the target). On: the Attack Height below is used.",Config={"Ragebot","CustomAttackHeight"}});W:AddSlider({Label="Attack Height",Tooltip="How far above (+) or below (-) the head hitbox of the target you stand. A shield pointing down is 3.15 lower.",Min=-30,Max=30,Step=0.05,Config={"Ragebot","AttackHeight"}});end;local function uf(W)W:AddToggle({Label="Never Void",Tooltip="Never hide in the void (UE style): no hide phase, and none while reloading, swapping, without a target or between knife stabs. You stay where you are.",Config={"Ragebot","UE","NoVoid"}});W:AddToggle({Label="Backstab Cooldown 0.8",Tooltip="On: the time between two backstabs is HeavyAttackCooldown x 0.8. Off: UE's own x 0.75.",Config={"Ragebot","UE","KnifeCooldown08"}});W:AddToggle({Label="Void Spam",Tooltip="Hide in the void between attack bursts (UE void spam). Used by the gun and the light attack, not by the backstab.",Config={"Ragebot","UE","VoidSpam"}});W:AddSlider({Label="Void Spam Attack",Tooltip="the amount of time attacking before hiding again (UE adds 0.1 s on top)",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","AttackTime"}});W:AddSlider({Label="Void Spam Hide",Tooltip="how long it stays in void for",Min=0.01,Max=1,Step=0.01,Suffix="s",Config={"Ragebot","UE","HideTime"}});W:AddSlider({Label="Shoot Attempts",Tooltip="how many times it will try to fire your weapon (UE: ragebot_shoot_attempts)",Min=1,Max=2,Step=1,Config={"Ragebot","UE","ShootAttempts"}});W:AddDropdown({Label="Knife Attack",Tooltip="Heavy Backstab = UE attack mode knife. Light Attack = UE attack mode melee (fast light attacks with the knife).",Options={"Heavy","Light"},Labels={Heavy="Heavy Backstab",Light="Light Attack"},Config={"Ragebot","UE","KnifeAttack"}});end;local function I(W)local N={"Primary","Secondary","Melee"};for P,P in N,nil,nil do W:AddToggle({Label=string.format("%s Enabled",tostring(P)),Config={"Ragebot","Weapons","Enabled",P}});end;W:AddOrderedList({Label="Weapon Priority",Items=N,Default=N,Config={"Ragebot","Weapons","Priority"}});W:AddDropdown({Label="On Empty",Options={"Reload","Swap","SwapOrReload"},Labels={SwapOrReload="Swap or Reload"},Config={"Ragebot","Weapons","OnEmpty"}});end;local function W(N,P)local a=N:AddGroup({Source=P,Option="ProjectileBreaker"});a:AddRangeSlider({Label="Forward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForward"}});a:AddSlider({Label="Forward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthForwardFrequency"}});a:AddRangeSlider({Label="Upward Depth",Min=0,Max=10,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUp"}});a:AddSlider({Label="Upward Frequency",Min=0,Max=20,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","DepthUpFrequency"}});a:AddSlider({Label="Reposition Interval (s)",Min=0.05,Max=2,Step=0.01,Config={"Ragebot","Evasion","ProjectileBreaker","RepositionInterval"}});a:AddToggle({Label="Fallback Character Origin",Config={"Ragebot","Evasion","ProjectileBreaker","FallbackAnchorFromCharacter"}});a:AddSlider({Label="Fallback Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackBaseRadius"}});a:AddSlider({Label="Fallback Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","ProjectileBreaker","FallbackRadiusRandomFactor"}});end;local function N(P)local a=P:AddDropdown({Label="Evasion Mode",Options={"Off","Random","Translocate","ProjectileBreaker"},Labels={ProjectileBreaker="Projectile Breaker"},Config={"Ragebot","Evasion","Mode"}});local e=P:AddGroup({Source=a,Option="Random"});e:AddToggle({Label="Character Origin",Config={"Ragebot","Evasion","Random","AnchorFromCharacter"}});e:AddSlider({Label="Base Radius",Min=5,Max=100000000,Config={"Ragebot","Evasion","Random","BaseRadius"}});e:AddSlider({Label="Random Factor",Min=0,Max=1,Step=0.1,Config={"Ragebot","Evasion","Random","RadiusRandomFactor"}});P:AddGroup({Source=a,Option="Translocate"}):AddSlider({Label="Offset",Min=-5,Max=5,Step=0.1,Config={"Ragebot","Evasion","Translocate","Offset"}});W(P,a);end;local function H(P)P:AddToggle({Label="Target HUD",Config={"Ragebot","TargetHud","Enabled"}});P:AddToggle({Label="Always Show",Tooltip="Keep the card up: without a ragebot target it shows the nearest enemy.",Config={"Ragebot","TargetHud","AlwaysShow"}});P:AddSlider({Label="Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","Scale"}});P:AddSlider({Label="Item Scale (%)",Min=50,Max=200,Config={"Ragebot","TargetHud","ItemScale"}});P:AddSlider({Label="Offset X (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosX"}});P:AddSlider({Label="Offset Y (%)",Min=0,Max=100,Config={"Ragebot","TargetHud","PosY"}});end;return function(W)local style=l(W:AddSection({Title="Activation",Side="left"}));local khSection=W:AddSection({Title="KH Settings",Side="left"});kf(khSection);local carefulSection=W:AddSection({Title="Careful Settings",Side="left"});cf(carefulSection);local ueSection=W:AddSection({Title="UE Settings",Side="left"});uf(ueSection);local weaponSection=W:AddSection({Title="Weapon Strategy",Side="left"});I(weaponSection);local evasionSection=W:AddSection({Title="Evasion",Side="right"});N(evasionSection);local hudSection=W:AddSection({Title="Target HUD",Side="right"});H(hudSection);local fwSection=W:AddSection({Title="FW UE Settings",Side="left"});fwSection:AddToggle({Label="FW Weapon Check",Tooltip="Hide only while the weapon window is open. Slow weapons: the shot / swing cooldown must have at least 0.6 s left. Fast weapons (cooldown up to 0.3 s): the magazine must be nearly empty. Nobody may be reloading, and an enemy starting to reload sends you back to the void. No time limit on the wait.",Config={"Ragebot","FWWeaponCheck"}});local function applyStyle()local picked=style.Value;local isUE=picked=="UE";local isK8x=picked=="k8x";local isCareful=picked=="Careful";local isEmpty=picked=="FWUE";local isMantis=picked=="Mantis";khSection:SetVisible(not isUE and not isK8x and not isCareful and not isEmpty and not isMantis);evasionSection:SetVisible(not isUE and not isK8x and not isCareful and not isEmpty and not isMantis);ueSection:SetVisible(isUE);carefulSection:SetVisible(isCareful);weaponSection:SetVisible(not isEmpty and not isK8x and not isMantis);hudSection:SetVisible(not isEmpty and not isMantis);fwSection:SetVisible(picked=="FWUE");end;applyStyle();pcall(function()style.ValueChanged:Connect(applyStyle);end);end;end
 
 tbl17.ih = function()
 local ih = tbl17.cache.ih
@@ -87201,6 +87220,1537 @@ end
 return lyc.c
 end
 end
+do -- MT (Mantis ragebot style: its own module on its own Heartbeat, shares nothing with KH / UE / k8x / Careful / FW UE / Xiaoyu)
+-- Mantis ragebot style ("螳螂"). Built to beat OTHER ragebots, not legit players.
+-- Nothing here is shared with KH / UE / k8x / Careful / FW UE / Xiaoyu.
+--
+-- v1 of this style tried to ambush from cover: one spot, held for ever, forged origin reaching 40 studs.
+-- It was put in a 1v1 against the KH style on 2026-12-06 and lost 0 - 2 while doing 0 damage in 78 shots
+-- (opponent never left 150 HP). The two things that killed it, both then measured directly:
+--
+--   * The server checks the forged origin against where it has US. Our own position 8 studs from the
+--     victim with the origin 3 studs off his head (shift 5) did 75 damage with 5 shots; the same origin
+--     from 121 studs away (shift 118) did 0, and from y = 2^31 (shift 2.1e9) did 0. There is no shooting
+--     from cover and no shooting from the void: the void makes you immune AND harmless.
+--   * A ragebot does not need line of sight - it teleports onto you. So cover is worth nothing against
+--     one, and standing still anywhere inside the map is just a free kill.
+--
+-- So Mantis now does what they do, only tighter. The whole style is a duty cycle:
+--
+--   1. Default state is the void at y = 2147483647, inside no out-of-bounds part. Measured: nothing can
+--      damage a body out there. While we are there the round can only go wrong for them.
+--   2. We come out ONLY for a target that is itself inside the map (a body in the void cannot be hurt,
+--      so leaving cover for one is a pure gift), alive, out of spawn protection and inside the coordinate
+--      range where damage still lands. Priority goes to whoever just came out of the void - he is
+--      committed to his own attack and he is hittable.
+--   3. We come out ON TOP of him (8 studs, the distance the control shot measured at), hold it
+--      COMMIT_HOLD so the server has the position (0.1 s landed 0/7, 0.2 s about half), and spend ONE
+--      packet: a knife heavy backstab with his own facing as our view angle, which the server crits for
+--      150 - a one-shot. Then we are gone before the damage even resolves.
+--   4. Anything that goes wrong - we took a hit, he went back to the void, the weapon is not ready, our
+--      shots stopped landing - puts us straight back in the void.
+--
+-- So their attack phase lasts as long as their burst does, and ours is one packet long, spent only while
+-- they are standing in the open themselves. The knife is not a preference, it is the plan: a gun needs
+-- ten headshots, i.e. ~1.5 s of standing next to somebody, which is how every other ragebot dies.
+--
+-- It also never spams. The server answers a run of rejected shots with reduced damage (a batch came back
+-- at 8.8 / 7.7 instead of 15 / 12) and heavy teleport abuse with silent nullification of the whole
+-- account. KH sends a packet every frame; Mantis sends one per cooldown, only when it passes every rule
+-- above, and stops firing by itself if nothing is landing.
+--
+-- ctx = {
+--   active()      -> true while the Ragebot Style is Mantis AND the ragebot key is on AND underground is off
+--   delayUntil()  -> os.clock() time before which nothing may fire (Round Start Delay), or 0
+--   fighter()     -> the game's LocalFighter (its EquippedItem is the weapon in hand)
+--   enum(name)    -> the game's encoded enum value for name (EnumLibrary._to_enum)
+--   remote        -> the UseItem RemoteEvent
+--   fighterOf(p)  -> the game's fighter object of player p
+--   t(text)       -> menu language (K.T)
+--   targetOrder() -> "Off" | "HackersFirst" | "LegitFirst" (the menu's Target Order)
+--   isHacker(p)   -> true when KH's Hacker Detector flagged player p
+--   holdFire()    -> true while "Evade When Target Hacking" says do not attack
+--   refs()        -> FighterController, ClientFighterCharacterJoints, CameraController,
+--                    UpdateCameraRotationRemote (for the camera hook)
+-- }
+local function mantisBuild(ctx)
+	-- ---- the measured numbers ------------------------------------------------------------------
+	local VOID_Y         = 2147483647 -- immune there, and inside no OOB part (measured)
+	local SHIFT_MAX      = 40         -- the forged origin may sit at most this far from where the server has US
+	                                  -- (measured: shift 5 -> 75 dmg, shift 118 -> 0, shift 2.1e9 -> 0)
+	local ORIGIN_DIST    = 3          -- the forged origin sits this far from the head, on our side of it
+	local ORIGIN_FLOOR   = -2.5       -- never put it below the victim's root + this, or the ray enters the
+	                                  -- body box and a headshot becomes a body hit (v4's rule, restored)
+	local KNIFE_GAP      = 0.85       -- consecutive backstabs (0.9 s 4/4, 0.8 s 5/5, 0.75 s 3/5)
+	local STAB_WINDOW    = 0.625      -- a heavy stab does its damage up to this long after the packet
+	local MAX_COORD      = 1000000    -- damage already decays past ~400k and is zero at 2^31: skip those
+	local VOID_COORD     = 100000     -- an enemy with any axis past this is parked in the void = a ragebot
+	local ARRIVAL_WINDOW = 0.45       -- how long after coming out of the void an enemy counts as "arriving"
+	local PANIC_COOL     = 1.5        -- after running from a hit: stay in the void this long, then take a new point
+	local UNANSWERED_MAX = 4          -- this many hits with NOBODY ever coming into reach = a ranged duel we
+	                                  -- cannot win from here, and only then is the spot abandoned
+	local UNANSWERED_FORGET = 4       -- no hit for this long and the count goes back to zero
+	local KNIFE_HOLD     = 1.5        -- after a KILL: Knife in hand, IN THE VOID, this long
+	local GUN_READY      = 1.15       -- ... then the Sniper, still in the void, for its equip time
+	                                  -- (1.5 + 1.15 = 2.65 s, and only then do we come back to the spot)
+	local LOW_HP         = 55         -- below this, a trade we cannot finish in ONE packet is a lost trade
+	local ONE_PACKET     = 150        -- crit >= this kills a full 150 HP fighter with a single packet
+	local DRY_LIMIT      = 6          -- this many packets with no damage in a row -> stop and re-think
+	local DRY_COOL       = 3          -- ... for this long (never spam into a penalty)
+	local OOB_SAFE       = 2          -- an OOB part needing at least this long to kill is no danger
+	local EYE            = Vector3.new(0, 1.75, 0)
+
+	local Players = game:GetService("Players")
+	local RunService = game:GetService("RunService")
+	local CollectionService = game:GetService("CollectionService")
+	local lp = Players.LocalPlayer
+	local fireServer = (clonefunction or function(f) return f end)(Instance.new("RemoteEvent").FireServer)
+	local rnd = math.random
+
+	local M = {
+		Shots = 0,         -- packets sent
+		Kills = 0,         -- victims whose health we saw reach 0 with a shot of ours in flight
+		Strikes = 0,       -- strike windows entered
+		State = "idle",    -- idle / armed / arming / strike / panic / dry / swap / reload / empty / no spot
+		Target = nil,
+		Spot = nil,        -- Vector3 we are holding
+		Dry = 0,
+		Pick = "-",        -- which origin candidate the last packet used
+		Spin = false,      -- true while an enemy has a melee out and we are spinning to deny the backstab
+		Dangers = 0,       -- how many of those enemies' claimed view yaws we could actually read
+		PickY = 0,         -- ... and how vertical it was (-1 straight down, 0 level, +1 straight up)
+	}
+
+
+	-- ---- root desync (same mechanism as KH and Xiaoyu) -----------------------------------------
+	-- The strike / void CFrame is written to our root every Heartbeat under identity 8 (that write is what the
+	-- physics sender replicates), and the real client CFrame is put back first thing in the next render
+	-- step, so our own character, camera and movement never leave where the player really is.
+	local function setCF(part, cf, stopMoving, velocity)
+		local id = getthreadidentity and getthreadidentity() or nil
+		if id ~= nil then setthreadidentity(8) end
+		pcall(function()
+			part.CFrame = cf
+			if velocity ~= nil then
+				part.AssemblyLinearVelocity = velocity
+			elseif stopMoving then
+				part.AssemblyLinearVelocity = Vector3.zero
+			end
+		end)
+		if id ~= nil then setthreadidentity(id) end
+	end
+
+	local pendingOld = nil
+	local function setServerCF(root, cf, stopMoving)
+		if pendingOld == nil or pendingOld.root ~= root then
+			pendingOld = { root = root, cf = root.CFrame, vel = root.AssemblyLinearVelocity }
+		end
+		setCF(root, cf, stopMoving)
+	end
+	local function restoreClient()
+		local old = pendingOld
+		if old == nil then
+			return
+		end
+		pendingOld = nil
+		setCF(old.root, old.cf, false, old.vel)
+	end
+	local renderBind = "MantisDesync" .. tostring(math.random(1, 1e9))
+	RunService:BindToRenderStep(renderBind, Enum.RenderPriority.First.Value, restoreClient)
+
+	local function setSenderRate()
+		local setFlag = setfflag or set_fflag
+		if type(setFlag) == "function" then
+			pcall(setFlag, "DFIntS2PhysicsSenderRate", "120")
+		end
+	end
+
+	-- ---- replicated view angles ----------------------------------------------------------------
+	-- The backstab crit is decided by the view yaw the server last received from us, so while a strike
+	-- is armed we keep sending the VICTIM's own yaw. The game's own replication loop (every 0.1 s)
+	-- would overwrite it with the real camera, so its encoder is replaced while a view is active.
+	-- CFrame.lookAt with a straight up/down direction is degenerate (the direction is parallel to the
+	-- default up vector) and comes out NaN. That is not theoretical here: k8x sits UNDER our feet, so
+	-- every shot at it is straight down - the orientation went NaN, encodeSingle's NaN guard turned the
+	-- view angles into a plain 0, and we told the server we were looking level while firing downwards.
+	-- A target GLUED INSIDE US leaves no direction to work with, and KH does exactly that - it parks in
+	-- our head. `to - from` is then the zero vector, lookSafe fell through to the identity CFrame, and we
+	-- sent the server pitch/yaw 0,0: "looking dead level" while the target was inside our skull. A gun
+	-- crit IS the headshot and the packet carries those angles, so it never registered. Same family of
+	-- bug as k8x straight-down, just the other degenerate branch - and it gets the same treatment: we
+	-- never compute an angle from zero distance, we push the viewpoint back to a real separation first,
+	-- along a direction that always exists (away from him horizontally, else his own facing).
+	-- THE PLANE TO WORK IN IS HIS, NOT THE WORLD'S. k8x parks HORIZONTALLY, KH stands upright, and that
+	-- difference is why copying the k8x treatment does not carry over: a world-horizontal offset around a
+	-- body that is itself lying flat runs ALONG that body - straight down the torso - instead of giving
+	-- the head a clear line to be shot from. So every offset is built in the plane perpendicular to HIS
+	-- OWN body axis (root UpVector). Upright, that plane is the world-horizontal ring we already had;
+	-- lying flat, it tilts with him. Returns two perpendicular axes in that plane plus the axis itself.
+	local function bodyAxes(root, toward)
+		local up = root ~= nil and root.CFrame.UpVector or Vector3.yAxis
+		up = up.Magnitude > 1e-3 and up.Unit or Vector3.yAxis
+		local function inPlane(v)
+			if v == nil then
+				return nil
+			end
+			local f = v - up * v:Dot(up)
+			return f.Magnitude > 1e-3 and f.Unit or nil
+		end
+		local a = inPlane(toward)
+			or inPlane(root ~= nil and root.CFrame.LookVector or nil)
+			or inPlane(Vector3.xAxis)
+			or inPlane(Vector3.zAxis)
+			or Vector3.zAxis
+		return a, up:Cross(a).Unit, up
+	end
+
+	local function lookSafe(from, to)
+		local dir = to - from
+		if dir.Magnitude < 1e-3 then
+			return CFrame.new(from)
+		end
+		if math.abs(dir.Unit.Y) > 0.999 then
+			return CFrame.lookAt(from, to, Vector3.new(0, 0, 1))
+		end
+		return CFrame.lookAt(from, to)
+	end
+
+	local View = { pitch = nil, yaw = nil, sent = nil, jointsRestore = nil, loopRestore = nil, clearTask = nil }
+	local function encodeSingle(a)
+		if a ~= a then
+			return utf8.char(0)
+		end
+		return utf8.char(math.clamp(math.floor(a % math.tau / math.pi / 2 * 256 + 0.5), 0, 255))
+	end
+	local function decodeSingle(c)
+		return utf8.codepoint(c) * math.pi * 2 / 256
+	end
+	local function realRotation()
+		local ok, rotation = pcall(function() return rawget(ctx.refs().CameraController, "Rotation") end)
+		return ok and rotation or Vector2.zero
+	end
+	local function installView()
+		local refs = ctx.refs()
+		if View.jointsRestore == nil and refs.ClientFighterCharacterJoints ~= nil then
+			local joints = refs.ClientFighterCharacterJoints
+			local update = rawget(joints, "Update")
+			if type(update) == "function" then
+				rawset(joints, "Update", function(a, b, c)
+					local fc = rawget(a, "ClientFighterCharacter")
+					local cf = fc ~= nil and rawget(fc, "ClientFighter") or nil
+					if cf ~= nil and rawget(cf, "IsLocalPlayer") == true and View.pitch ~= nil then
+						rawset(c, "CameraRotationRaw", Vector2.new(decodeSingle(View.pitch), decodeSingle(View.yaw)))
+					end
+					return update(a, b, c)
+				end)
+				View.jointsRestore = function() rawset(joints, "Update", update) end
+			end
+		end
+		if View.loopRestore == nil then
+			local fc = refs.FighterController
+			local meta = getmetatable(fc)
+			local proto = meta ~= nil and rawget(meta, "__index") or nil
+			local loop = type(proto) == "table" and rawget(proto, "_CameraReplicationLoop") or nil
+			if type(loop) == "function" then
+				for index, up in debug.getupvalues(loop) do
+					local upMeta = type(up) == "table" and getmetatable(up) or nil
+					local upProto = upMeta ~= nil and rawget(upMeta, "__index") or nil
+					if type(upProto) == "table" and type(rawget(upProto, "EncodeCameraRotation")) == "function" then
+						debug.setupvalue(loop, index, { EncodeCameraRotation = function(self, rotation)
+							if View.pitch ~= nil then
+								rawset(fc, "_replication_stopped", false)
+								return rawget(fc, "_last_encoded_camera_rotation") or (View.pitch .. View.yaw)
+							end
+							return up:EncodeCameraRotation(rotation)
+						end })
+						View.loopRestore = function() debug.setupvalue(loop, index, up) end
+						break
+					end
+				end
+			end
+		end
+	end
+	-- send a raw pitch / yaw pair (radians)
+	local function setViewAngles(pitch, yaw)
+		local p, y = encodeSingle(pitch), encodeSingle(yaw)
+		if View.clearTask ~= nil then
+			pcall(task.cancel, View.clearTask)
+			View.clearTask = nil
+		end
+		pcall(installView)
+		View.pitch, View.yaw = p, y
+		local code = p .. y
+		if View.sent ~= code then
+			View.sent = code
+			pcall(function() fireServer(ctx.refs().UpdateCameraRotationRemote, code, nil) end)
+		end
+	end
+	-- A MELEE crit (the backstab) is decided by whether our view yaw matches the victim's own facing, so for
+	-- a melee we send HIS yaw. A gun crit is just a headshot, and the packet carries our camera angles, so a
+	-- gun must look AT the head instead - v1 and v2 sent the victim's facing for every weapon, which is one
+	-- of the reasons their gun shots did nothing.
+	local function setBackView(tRoot)
+		local _, ty = tRoot.CFrame:ToOrientation()
+		setViewAngles(0, ty)
+	end
+	-- THE VIEW MUST DESCRIBE THE SAME SHOT AS THE PACKET. It is given the chosen origin, not our own eye:
+	-- the two used to be computed independently and said different things. With KH glued ~1 stud away the
+	-- origin was "3 studs above his crown, pointing straight down" while the camera, built from our eye
+	-- and pushed sideways because he was closer than the old MIN_SEP, was looking nearly horizontally.
+	-- Measured 2026-12-06: every landed shot was exactly 50, the Sniper's BODY damage, never the 150
+	-- headshot - six for six. Same CFrame in both places now.
+	local function setViewFrom(origin, head)
+		local pitch, yaw = lookSafe(origin, head.Position):ToOrientation()
+		setViewAngles(pitch, yaw)
+	end
+	local function clearView()
+		if View.pitch == nil and View.jointsRestore == nil and View.loopRestore == nil then
+			return
+		end
+		View.pitch, View.yaw, View.sent = nil, nil, nil
+		if View.clearTask ~= nil then
+			return
+		end
+		local ping = 0
+		pcall(function() ping = lp:GetNetworkPing() end)
+		View.clearTask = task.delay(0.05 + ping, function()
+			View.clearTask = nil
+			if View.pitch ~= nil then
+				return
+			end
+			pcall(function()
+				local r = realRotation()
+				fireServer(ctx.refs().UpdateCameraRotationRemote, encodeSingle(r.X) .. encodeSingle(r.Y), nil)
+			end)
+			if View.jointsRestore ~= nil then pcall(View.jointsRestore) View.jointsRestore = nil end
+			if View.loopRestore ~= nil then pcall(View.loopRestore) View.loopRestore = nil end
+		end)
+	end
+
+	-- ---- out-of-bounds parts -------------------------------------------------------------------
+	-- The SERVER kills for being inside an OOB part (patching the client check does not help), so an
+	-- spot we come out to may not be inside one that kills quickly. Slow ones (1 s warn + 4 s kill) are fine.
+	local oobParts, oobAt = {}, -math.huge
+	local BODY = Vector3.new(1.5, 3, 1.5)
+	local function refreshOOB()
+		local now = os.clock()
+		if now - oobAt < 1 then
+			return
+		end
+		oobAt = now
+		local list = {}
+		local ok, tagged = pcall(CollectionService.GetTagged, CollectionService, "OutOfBoundsPart")
+		if ok then
+			for _, part in ipairs(tagged) do
+				if part:IsA("BasePart") and part.Parent ~= nil then
+					local kill, warn = part:GetAttribute("KillDelay"), part:GetAttribute("WarnDelay")
+					if kill ~= nil and kill + (warn or 0) < OOB_SAFE then
+						list[#list + 1] = part
+					end
+				end
+			end
+		end
+		oobParts = list
+	end
+	local function touchesOOB(point)
+		for _, part in ipairs(oobParts) do
+			local rel = part.CFrame:PointToObjectSpace(point)
+			local half = part.Size / 2 + BODY
+			if math.abs(rel.X) <= half.X and math.abs(rel.Y) <= half.Y and math.abs(rel.Z) <= half.Z then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function rayParams()
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.RespectCanCollide = true
+		local ignore = {}
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p.Character ~= nil then
+				ignore[#ignore + 1] = p.Character
+			end
+		end
+		for _, part in ipairs(oobParts) do
+			ignore[#ignore + 1] = part
+		end
+		params.FilterDescendantsInstances = ignore
+		return params
+	end
+
+	-- ---- enemy bookkeeping ---------------------------------------------------------------------
+	-- Every enemy is classified by WHERE HIS ROOT IS, the way Nebula's counter does it: an axis past
+	-- VOID_COORD means he is parked in the void, i.e. he is running a ragebot. The moment he comes back
+	-- inside is the start of his own attack phase - and his own shot needs him to hold that spot, so for
+	-- ARRIVAL_WINDOW seconds he cannot leave and cannot shoot yet. That is the window we fire into.
+	local track = setmetatable({}, { __mode = "k" }) -- [player] = { void, arrivedAt, lastHp, kind }
+	local watched = setmetatable({}, { __mode = "k" })
+	local doomed = {}  -- [player] = os.clock() until which he counts as dead (our shots still flying)
+
+	local function isEnemy(p)
+		if p == lp or p.Character == nil then
+			return false
+		end
+		if p.Team ~= nil and lp.Team ~= nil and p.Team == lp.Team then
+			return false
+		end
+		return true
+	end
+
+	local function bodyOf(p)
+		local ch = p.Character
+		if ch == nil then
+			return nil
+		end
+		local root = ch:FindFirstChild("HumanoidRootPart")
+		local head = ch:FindFirstChild("HitboxHead")
+		local hum = ch:FindFirstChildOfClass("Humanoid")
+		if root == nil or head == nil or hum == nil or hum.Health <= 0 then
+			return nil
+		end
+		return root, head, hum
+	end
+
+	local function inVoid(pos)
+		return math.abs(pos.X) > VOID_COORD or math.abs(pos.Y) > VOID_COORD or math.abs(pos.Z) > VOID_COORD
+	end
+
+	-- one entry per enemy, refreshed every frame; returns the entry
+	local function entryFor(p)
+		local e = track[p]
+		if e == nil then
+			e = { void = false, arrivedAt = 0, kind = "unknown", leftAt = 0, centre = nil }
+			track[p] = e
+		end
+		return e
+	end
+
+	local function classify(now)
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) then
+				local root = bodyOf(p)
+				if root ~= nil then
+					local e = entryFor(p)
+					local void = inVoid(root.Position)
+					if not void then
+						e.centre = root.Position   -- the last place he was a real body, Nebula's "centre"
+					end
+					if void and not e.void then
+						e.leftAt = now
+						e.kind = "ragebot"   -- only a ragebot's server position goes out there
+					elseif not void and e.void then
+						e.arrivedAt = now    -- he is committing to an attack right now
+					end
+					e.void = void
+					if not void then
+						for _, other in ipairs(Players:GetPlayers()) do
+							if other ~= p and (other == lp or (other.Team ~= nil and lp.Team ~= nil and other.Team == lp.Team)) then
+								local oRoot = bodyOf(other)
+								if oRoot ~= nil and (oRoot.Position - root.Position).Magnitude < 4 then
+									if e.kind ~= "ragebot" then
+										e.arrivedAt = now  -- he is sitting in one of us: he is attacking now
+									end
+									e.kind = "ragebot"
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- spawn protection: nothing we fire while it is on does anything, so we never spend a packet on it
+	local function invincible(p)
+		local ok, result = pcall(function()
+			local fighter = ctx.fighterOf(p)
+			local entity = fighter ~= nil and fighter.Entity or nil
+			local data = entity ~= nil and entity.Data or nil
+			return data ~= nil and data.IsInvincible == true
+		end)
+		return ok and result == true
+	end
+
+	-- ---- where to strike from ------------------------------------------------------------------
+	-- MEASURED 2026-12-06, after v1 of this module lost 0-2 to the KH style and did 0 damage in 78 shots:
+	--   control, our own position 8 studs from the victim, origin 3 studs from his head (shift 5):  75 dmg (5/5 headshots)
+	--   our own position held at y = 2^31, same forged origin (shift 2.1e9):                          0
+	--   our own position 121 studs away, same forged origin (shift 118):                              0
+	-- So the server DOES check the forged origin against where it has US: ~47 studs is the ceiling and
+	-- nothing further is honoured. Two conclusions, both fatal to v1 of this style:
+	--   1. Shooting out of the void is impossible. The void makes you immune AND harmless.
+	--   2. Sitting still in cover 20-40 studs away cannot hurt anybody, and a ragebot does not need line
+	--      of sight to kill you - it teleports onto you. Standing still anywhere inside the map is just
+	--      a free kill, which is exactly how v1 died twice without ever scratching its opponent.
+	-- So Mantis now lives in the void like they do, and the whole game is the duty cycle: we come out ONLY
+	-- while the target is also out (anything else is a gift), we come out ON TOP of him (the only place a
+	-- shot counts), we hold the minimum the server needs, we spend ONE packet - a knife heavy backstab,
+	-- 150 = a one-shot - and we are gone. Their attack phase lasts as long as their burst does; ours is
+	-- one packet long, and only while they are standing in the open themselves.
+	local ARM_HOLD    = 0.4   -- after taking a spot, wait this long before the first packet, once
+	local HOLD_IDLE   = 10    -- a spot nobody came near for this long is replaced
+	-- POST-PACKET HOLD. A packet is not a hit until the server resolves it, and that takes about 0.1 s:
+	-- measured in the k8x duels, packet at t=0.3 -> damage at t=0.4, four times in a row. Anything that
+	-- moves us inside that window throws the shot away. This constant existed before but was NEVER USED -
+	-- the comment claimed we held and no code did - which is exactly how UE won: it backstabs us and goes
+	-- straight back to the void, so `hurt` is true with no reachable victim left, the panic branch drops
+	-- the spot, and we are in the void about 0.02 s after our own packet went out, long before it landed.
+	-- Against k8x it never showed because k8x died on the spot and nothing made us move.
+	local AFTER_STRIKE = 0.2  -- after a packet, NOTHING may move us for this long (2x the measured resolve)
+
+	local function spotFor(tRoot, dist)
+		refreshOOB()
+		local base = tRoot.Position
+		-- a ring of candidates at his height; the first one that is not inside a fast-killing OOB part wins
+		for i = 0, 7 do
+			local a = i * math.pi / 4
+			local spot = base + Vector3.new(math.cos(a) * dist, 0, math.sin(a) * dist)
+			if not touchesOOB(spot) then
+				return spot
+			end
+		end
+		return nil
+	end
+
+	-- ---- the packet ----------------------------------------------------------------------------
+	local function enc(cf)
+		local a, b, c = cf:ToOrientation()
+		return { ["\0"] = cf.X, ["\1"] = cf.Y, ["\2"] = cf.Z, ["\3"] = a, ["\4"] = b, ["\5"] = c }
+	end
+
+	-- THE FORGED ORIGIN. The server rays FROM the packet origin - a wall between US and the origin changes
+	-- nothing (measured: natural 0/5 vs forged-through-a-wall 4/5). So the only obstruction that counts is
+	-- the one between the ORIGIN and the HEAD, and that is exactly what beat us against k8x: it parks ~5
+	-- studs under our feet, which puts it INSIDE THE FLOOR. The old rule ("ORIGIN_DIST from the head, on
+	-- our side of it") then put the origin above the slab and rayed back down through it - 3.25 studs of
+	-- separation and 0 damage every time, which is why a distance test never explained it.
+	-- The origin is CHOSEN, not computed, and the first candidate tried is STRAIGHT ABOVE THE HEAD,
+	-- FIRING DOWN. On a body that is standing up that is the best line there is: the head is the topmost
+	-- part, so a ray coming straight down meets it before anything else - no shoulder, no torso, no
+	-- dependence on which side we happen to be standing. It had been buried at the bottom of this list
+	-- because k8x made it look useless (parked inside the floor, the point above its head is above the
+	-- slab), but that case is exactly what seesHead rejects, so it costs nothing to try it first and the
+	-- ring below becomes the fallback rather than the default.
+	-- Order: straight down onto the crown -> the ring in HIS body plane, nearest to us first -> along
+	-- his body axis either way. First candidate with a clear ray to the head that is still inside
+	-- SHIFT_MAX of our stand wins. A hit at or past the head counts as clear: when the head is inside a
+	-- part so is the origin, and the ray leaves through the far face of that same part.
+	local function seesHead(point, headPos)
+		local delta = headPos - point
+		local d = delta.Magnitude
+		if d < 1e-3 then
+			return true
+		end
+		local hit = workspace:Raycast(point, delta, rayParams())
+		return hit == nil or hit.Distance >= d - 0.1
+	end
+
+	local function originFor(stand, root, head)
+		local hp = head.Position
+		-- the ring lives in HIS plane (see bodyAxes): upright this is the world-horizontal ring, lying
+		-- flat it tilts with him, so the origin never ends up buried along the length of his own body.
+		-- Nearest to "towards us" first; when he is glued inside us there is no such direction and
+		-- bodyAxes falls through to his own facing.
+		local axisA, axisB, axisUp = bodyAxes(root, stand - hp)
+		-- MEASURED 2026-12-06, and it reverses v14: straight down onto the crown does NOT crit. k8x, shot
+		-- from a HORIZONTAL origin (its crown was under a floor so the ring was used), gave 150 seven
+		-- times out of seven; KH, shot straight down from above once that became the first choice, gave
+		-- exactly 50 - the Sniper's body damage - six times out of six. The ray appears to carry on
+		-- through the head into the torso (the Sniper pierces 9), and the body is what registers. So the
+		-- ring in his own body plane comes first again and the crown is a last resort.
+		-- V4'S LINE, RESTORED, AND IT IS THE FIRST THING TRIED. v4b beat KH 150-0 with the Sniper, and
+		-- this six-line formula is what it used: the origin sits ORIGIN_DIST studs from the head ALONG
+		-- THE LINE TOWARDS OUR STAND - a full 3D direction, not a ring - clamped so it never drops below
+		-- the victim's root + ORIGIN_FLOOR. The property that matters is that the origin lands ON the
+		-- same ray our camera looks down (the gun view is taken from our eye at the head), so the server
+		-- gets one coherent shot: camera from our position, origin on that line, head at the end of it.
+		-- Every version from v7 on replaced this with a ring at head height / in his body plane, which
+		-- broke exactly that - the origin went off to the SIDE of a line we were not looking along. That
+		-- is when KH stopped taking headshots: measured, 8+ packets at a glued KH gave 50, 100 or
+		-- nothing, never 150, with both horizontal and vertical offsets.
+		-- The ring below is kept for the case it was actually built for and measured on: a target we
+		-- cannot see from where we stand (k8x parked inside the floor, 7/7 crits once routed around it).
+		local to = stand - hp
+		if to.Magnitude > 1e-3 then
+			local point = hp + to.Unit * ORIGIN_DIST
+			local floorY = root ~= nil and (root.Position.Y + ORIGIN_FLOOR) or nil
+			if floorY ~= nil and point.Y < floorY then
+				point = Vector3.new(point.X, floorY, point.Z)
+			end
+			if (point - stand).Magnitude <= SHIFT_MAX and seesHead(point, hp) then
+				M.Pick, M.PickY = "v4line", to.Unit.Y
+				return point
+			end
+		end
+
+		-- every candidate is tagged so a packet can say which one it used: M.Pick / M.PickY are read by
+		-- the test harness and correlated with the damage that follows, which is the only way to tell a
+		-- 50 (body) from a 150 (head) apart by geometry
+		local dirs = {}
+		for i = 0, 7 do
+			local a = i * math.pi / 4
+			dirs[#dirs + 1] = { axisA * math.cos(a) + axisB * math.sin(a), "ring" .. i }
+		end
+		dirs[#dirs + 1] = { Vector3.yAxis, "crown" }
+		dirs[#dirs + 1] = { axisUp, "bodyUp" }
+		dirs[#dirs + 1] = { -axisUp, "bodyDown" }
+		local fallback, fallbackTag, fallbackDir = nil, nil, nil
+		for _, d in ipairs(dirs) do
+			local dir, tag = d[1], d[2]
+			local point = hp + dir * ORIGIN_DIST
+			if (point - stand).Magnitude <= SHIFT_MAX then
+				if fallback == nil then
+					fallback, fallbackTag, fallbackDir = point, tag, dir
+				end
+				if seesHead(point, hp) then
+					M.Pick, M.PickY = tag, dir.Y
+					return point
+				end
+			end
+		end
+		M.Pick = (fallbackTag or "none") .. "-blocked"
+		M.PickY = fallbackDir ~= nil and fallbackDir.Y or 0
+		return fallback or (hp + axisA * ORIGIN_DIST)
+	end
+
+	local function meleeInfo(item)
+		local info = item ~= nil and item.Info or nil
+		if info == nil then
+			return false, false
+		end
+		local isMelee = info.IsRaycast ~= true and (info.Type == "Melee" or info.AttackReach ~= nil)
+		return isMelee, isMelee and item.Name == "Knife"
+	end
+
+	-- Cooldown is tracked PER ITEM, from the packets we ourselves sent. It used to be two module-wide
+	-- numbers, which silently defeated weapon alternation: a Sniper shot blocked the Knife for the
+	-- Sniper's 1.5 s even though the Knife was ready. We do not read a cooldown field off the game for
+	-- this - our own send times are the thing we actually know.
+	local firedAt = setmetatable({}, { __mode = "k" })
+	local function gapFor(item, isKnife)
+		if isKnife then
+			return KNIFE_GAP
+		end
+		local info = item ~= nil and item.Info or nil
+		return math.max(tonumber(info ~= nil and (info.ShootCooldown or info.AttackCooldown)) or 0.1, 0.05)
+	end
+	local sent = {}
+
+	local function sendPacket(item, stand, root, head, presetOrigin)
+		local data = item ~= nil and item.Data or nil
+		local oid = data ~= nil and data.ObjectID or nil
+		if oid == nil then
+			return false
+		end
+		local info = item.Info
+		local isMelee, isKnife = meleeInfo(item)
+		local now = os.clock()
+		pcall(function()
+			if (item._equip_cooldown or 0) > tick() then item._equip_cooldown = 0 end
+		end)
+		local last = firedAt[item]
+		if last ~= nil and now - last < gapFor(item, isKnife) then
+			return false
+		end
+		local origin = presetOrigin or originFor(stand, root, head)
+		-- the shift the server honours. v1 ignored this in practice and fired 78 rejected packets.
+		if (origin - stand).Magnitude > SHIFT_MAX then
+			return false
+		end
+		local look = lookSafe(origin, head.Position)
+		firedAt[item] = now
+		sent[#sent + 1] = now
+		if isKnife then
+			local hit = enc(CFrame.Angles(0, math.pi / 2, 0))
+			fireServer(ctx.remote, oid, ctx.enum("StartAiming"), {
+				["\1"] = { ["\0"] = enc(look), ["\1"] = enc(look + look.LookVector * 0.1), ["\2"] = head, ["\3"] = hit },
+				["\2"] = ctx.enum("HeavyAttackAnimation1") or ctx.enum("HeavyAttack1"),
+			}, nil)
+		elseif isMelee then
+			fireServer(ctx.remote, oid, ctx.enum("StartShooting"), {
+				["\1"] = { ["\0"] = enc(look), ["\1"] = enc(look + look.LookVector * 0.1), ["\2"] = head,
+					["\3"] = enc(CFrame.Angles(0, math.pi / 2, 0)) },
+				["\2"] = ctx.enum("Attack1"),
+			}, nil)
+		else
+			local shot = { ["\0"] = enc(look), ["\1"] = enc(look), ["\2"] = head,
+				["\3"] = enc(CFrame.new(rnd() * 0.05, rnd() * 0.05, rnd() * 0.05)),
+				["\4"] = item.Name == "Revolver" or nil }
+			fireServer(ctx.remote, oid, ctx.enum("StartShooting"),
+				(info ~= nil and info.IsRaycast == true) and { ["\1"] = shot, ["\2"] = true } or { ["\1"] = shot }, nil)
+		end
+		M.Shots += 1
+		return true
+	end
+
+	-- ---- did our shots land? -------------------------------------------------------------------
+	local hpSeen = setmetatable({}, { __mode = "k" })
+	local struck = setmetatable({}, { __mode = "k" })
+	local dryUntil = 0
+	local function damageSeen(now)
+		local dropped = false
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) then
+				local root, head, hum = bodyOf(p)
+				local hp = hum ~= nil and hum.Health or nil
+				local was = hpSeen[p]
+				if hp ~= nil and was ~= nil and hp < was then
+					dropped = true
+					if hp <= 0 and (now - (struck[p] or -math.huge)) < 1.5 then
+						M.Kills += 1
+						struck[p] = nil
+					end
+				end
+				hpSeen[p] = hp
+			end
+		end
+		if dropped then
+			M.Dry = 0
+			return
+		end
+		while #sent > 0 and now - sent[1] > 0.5 do
+			table.remove(sent, 1)
+			M.Dry += 1
+			if M.Dry >= DRY_LIMIT then
+				M.Dry = 0
+				dryUntil = now + DRY_COOL
+				sent = {}
+				break
+			end
+		end
+	end
+
+	-- ---- weapon handling -----------------------------------------------------------------------
+	local function voidReason(item)
+		if item == nil or item.IsEquipped ~= true then
+			return "swap"   -- this one is real: without it equipped we have no ObjectID to send
+		end
+		local now = tick()
+		-- THE EQUIP WIND-UP IS NOT OURS TO OBEY. `_equip_cooldown` is a CLIENT field (Sniper
+		-- EquipCooldown = 1.15, Knife 0.45, read from ItemLibrary): the real weapon waits that long after
+		-- a switch before it will fire. We are not using the weapon, we are sending the packet ourselves,
+		-- so the only question is whether the SERVER rechecks it - and the only thing this field was doing
+		-- here was making US refuse to shoot. We now ignore it, and `clearEquipWindup` zeroes it on the
+		-- item as well so nothing else in the client re-raises it.
+		-- UNVERIFIED: whether the server accepts a packet sent inside that window. If shots sent right
+		-- after a switch stop landing, this is the first thing to put back.
+		if (item._reload_cooldown or 0) > now then
+			return "reload"
+		end
+		local data = item.Data
+		local isMelee = meleeInfo(item)
+		if not isMelee and data ~= nil and data.Ammo ~= nil and data.Ammo <= 0 then
+			return "empty"
+		end
+		return nil
+	end
+
+	local lastReload = 0
+	local function reload(item)
+		local now = os.clock()
+		if now - lastReload < 1 then
+			return
+		end
+		lastReload = now
+		local data = item.Data
+		local oid = data ~= nil and data.ObjectID or nil
+		if oid == nil then
+			return
+		end
+		local r = ctx.enum("Reload")
+		fireServer(ctx.remote, oid, ctx.enum("StartReloading"), { ["\1"] = r, ["\2"] = r }, nil)
+	end
+
+	-- THE KILL TOOL, measured out of the game's own ItemLibrary on 2026-12-06 (CriticalDamage = a headshot,
+	-- a fighter has 150 HP, so 150 = one packet = one kill):
+	--   Knife / Glast Shard  crit 150, cd 0.6, AttackReach 6   -> one packet, but only within 6 studs
+	--   Sniper               crit 150, cd 1.5, no dropoff      -> one packet, AND it is a gun
+	--   Shotgun / Shorty     crit 120, dropoff past 10 studs    -> two packets, point blank only
+	--   Assault Rifle        crit  15                           -> ten packets: never worth coming out for
+	-- The Sniper is the best tool in the game for this style and nothing in v1/v2 knew that: same one-shot
+	-- as the knife, no damage dropoff at all, and being a gun it only has to satisfy the origin shift (~47
+	-- studs), not a 6-stud melee reach. It also needs no backstab, so the view angle can point at the head
+	-- like a real shot - which is what FW UE's random-yaw-every-frame defence exists to break.
+	-- Packets needed to kill, lower is better; ties go to the shorter cooldown.
+	local function toolScore(item)
+		local info = item ~= nil and item.Info or nil
+		if info == nil then
+			return nil
+		end
+		local crit = tonumber(info.CriticalDamage) or 0
+		if crit <= 0 then
+			return nil
+		end
+		local data = item.Data
+		if data ~= nil and data.Ammo ~= nil and data.Ammo <= 0 and (data.AmmoReserve == nil or data.AmmoReserve <= 0) then
+			return nil  -- nothing left to fire
+		end
+		local packets = math.ceil(ONE_PACKET / crit)
+		local cd = tonumber(info.ShootCooldown or info.AttackCooldown) or 0.5
+		-- Among weapons that need the same number of packets, REACH beats cooldown. A Knife (crit 150,
+		-- cd 0.6) and a Sniper (crit 150, cd 1.5) both kill in one packet, but the knife only reaches 6
+		-- studs while the sniper covers the whole origin shift the server honours - and a weapon we cannot
+		-- reach with fires nothing at all. A melee is therefore ranked behind any gun of the same class.
+		local melee = tonumber(info.AttackReach) ~= nil
+		return packets * 1000 + (melee and 100 or 0) + cd, packets
+	end
+
+	-- Is there anything in the bag that ends a full fighter with a single packet, right now? Out of ammo
+	-- counts as not there (toolScore returns nil for an empty tool), because a weapon we cannot fire is
+	-- not a weapon. This is what the HP rule asks instead of asking our own health.
+	local function oneShotReady(fighter)
+		if fighter == nil or fighter.Items == nil then
+			return false
+		end
+		for slot = 1, 5 do
+			local other = fighter.Items[slot]
+			if other ~= nil then
+				local _, packets = toolScore(other)
+				if packets == 1 then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	-- How far from his root we stand with this weapon in hand: a melee has to be inside its own reach
+	-- (Knife 6), a gun only has to keep the forged origin inside the shift the server honours, so it stays
+	-- as far out as it can - every stud of distance is a stud the enemy ragebot has to cross to reach us.
+	local GUN_DIST = 25
+	local function standDistance(item)
+		local info = item ~= nil and item.Info or nil
+		local reach = info ~= nil and tonumber(info.AttackReach) or nil
+		if reach ~= nil then
+			return math.max(2, reach - 2)
+		end
+		return GUN_DIST
+	end
+
+	local lastSwitch = 0
+	-- Returns true when the best tool in the loadout is in hand.
+	-- NO REACTIVE ALTERNATION. Swapping to whatever happened to be off cooldown looked clever and is a
+	-- LOSS on the clock: a Sniper -> Knife -> Sniper round trip costs 0.45 + 1.15 s of equip time against
+	-- the Sniper's own 1.5 s cooldown, and it left the weapon in hand unfireable 29% of a measured round
+	-- - which is a second way to be caught not having fired. The kill tool is simply the best tool, and
+	-- the only switching we do is the post-kill routine in step(), paid while nobody is shooting at us.
+	local function takeBestTool(fighter, item)
+		local bestSlot, bestKey = nil, nil
+		for slot = 1, 5 do
+			local other = fighter.Items ~= nil and fighter.Items[slot] or nil
+			local key = other ~= nil and toolScore(other) or nil
+			if key ~= nil and (bestKey == nil or key < bestKey) then
+				bestSlot, bestKey = slot, key
+			end
+		end
+		if bestSlot == nil then
+			return item ~= nil   -- nothing scoreable: use whatever is in hand
+		end
+		local held = fighter.Items[bestSlot]
+		if held == item then
+			return true
+		end
+		local now = os.clock()
+		if now - lastSwitch < 1 then
+			return false
+		end
+		lastSwitch = now
+		local id = getthreadidentity and getthreadidentity() or nil
+		if id ~= nil then setthreadidentity(2) end
+		pcall(fighter.EquipItem, fighter, bestSlot)
+		pcall(function() held._equip_cooldown = 0 end)   -- no wind-up: see voidReason
+		if id ~= nil then setthreadidentity(id) end
+		return false
+	end
+
+	-- The best slot of one kind: wantMelee true -> the Knife, false -> the Sniper (or whatever gun scores
+	-- best). Used only by the post-kill routine, which picks the weapon by hand instead of by score.
+	local function slotFor(fighter, wantMelee)
+		local best, key = nil, nil
+		for i = 1, 5 do
+			local other = fighter.Items ~= nil and fighter.Items[i] or nil
+			if other ~= nil then
+				local k = toolScore(other)
+				local isMelee = meleeInfo(other)
+				if k ~= nil and isMelee == wantMelee and (key == nil or k < key) then
+					best, key = i, k
+				end
+			end
+		end
+		return best
+	end
+
+	local function equipSlot(fighter, slot)
+		local held = fighter.Items ~= nil and fighter.Items[slot] or nil
+		if held == nil or held == fighter.EquippedItem then
+			return
+		end
+		local id = getthreadidentity and getthreadidentity() or nil
+		if id ~= nil then setthreadidentity(2) end
+		pcall(fighter.EquipItem, fighter, slot)
+		pcall(function() held._equip_cooldown = 0 end)
+		if id ~= nil then setthreadidentity(id) end
+	end
+
+	-- ---- who to come out for -------------------------------------------------------------------
+	-- Only somebody we can actually hurt: inside the map (a body in the void is immune, measured), alive,
+	-- out of spawn protection, inside the coordinate range where damage still lands. A target still parked
+	-- in the void is not worth leaving cover for - we wait, because only we can be hit in that trade.
+	local function pickVictim(now)
+		local best, bestScore = nil, -math.huge
+		local order = ctx.targetOrder ~= nil and ctx.targetOrder() or "Off"
+		local myPos = nil
+		local ch = lp.Character
+		local r = ch ~= nil and ch:FindFirstChild("HumanoidRootPart") or nil
+		myPos = r ~= nil and (pendingOld ~= nil and pendingOld.root == r and pendingOld.cf.Position or r.Position) or Vector3.zero
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) and not (doomed[p] ~= nil and now < doomed[p]) then
+				local root, head = bodyOf(p)
+				if head ~= nil then
+					local pos = root.Position
+					if not inVoid(pos) and math.abs(pos.X) < MAX_COORD and math.abs(pos.Y) < MAX_COORD
+						and math.abs(pos.Z) < MAX_COORD and not invincible(p) then
+						local e = entryFor(p)
+						local score = 1000 - (pos - myPos).Magnitude * 0.01
+						if now - e.arrivedAt <= ARRIVAL_WINDOW then
+							score += 500   -- he just came out of the void: he is committed and he is hittable
+						end
+						if e.kind == "ragebot" then
+							score += 120
+						end
+						if order ~= "Off" and ctx.isHacker ~= nil then
+							local hacker = ctx.isHacker(p) == true
+							if (order == "HackersFirst") == hacker then
+								score += 60
+							end
+						end
+						if score > bestScore then
+							best, bestScore = p, score
+						end
+					end
+				end
+			end
+		end
+		return best
+	end
+
+	-- ---- panic ---------------------------------------------------------------------------------
+	-- Taking a hit only REPORTS the hit (`hurt`). It must not arm panicUntil here: this runs before the
+	-- void chain in the same frame, so latching it meant the very next test sent us to the void and the
+	-- retaliate branch further down could never be reached - v5 read as "answer the hit" and behaved
+	-- exactly like v4. The latch now belongs to the one place that has decided the spot is useless
+	-- (hit by somebody we cannot reach from here).
+	local myHp, panicUntil = nil, 0
+	local function panicCheck(hum)
+		local hp = hum.Health
+		local was = myHp
+		myHp = hp
+		if was ~= nil and hp < was then
+			return true
+		end
+		return false
+	end
+
+	-- ---- the loop ------------------------------------------------------------------------------
+	-- ROUND 3 (2026-12-06) said what was left to fix. v3 came out of the void onto its target, held the
+	-- spot COMMIT_HOLD and fired: 33 commits, only 4 packets, lost 0-1. The opponent was in the void 81%
+	-- of the time, so its windows inside the map are SHORTER than the hold the server needs from us - we
+	-- came out, started holding, it vanished, we went back, and each of those trips was a chance for it to
+	-- hit us. The hold is a server rule (0.1 s landed 0/7, 0.2 s about half), so it cannot be tuned away.
+	--
+	-- The only way to win that race is to never move: hold ONE position for the whole round, so the hold
+	-- is permanently satisfied, and fire on the frame somebody comes inside our weapon's distance. And they
+	-- DO come: a ragebot has to bring its own server position to its victim, and every one of them picks a
+	-- spot a few studs from our root (KH glues itself inside our head). So the thing that kills us is the
+	-- thing that walks into a shot that is already loaded.
+	--
+	-- This is also where the Sniper matters: 150 crit (one packet), no damage dropoff whatsoever, and as a
+	-- gun it only needs the forged origin inside the ~47-stud shift - so one held spot covers a 25-stud
+	-- bubble instead of the knife's 6.
+	-- ---- anti-backstab spin --------------------------------------------------------------------
+	-- Taken from FW UE's DefensiveCFrame in the build: "gun -> face the enemy, unarmed -> face away,
+	-- knife -> random spin", implemented there as cf * CFrame.Angles(random 2pi on all three axes). A
+	-- backstab has to come from BEHIND, so if our facing is different every frame there is no stable
+	-- behind to stand in. This is the one thing Mantis was wide open to: it holds one spot and never
+	-- moves, which is a free back for anything that teleports in with a knife (UE's stab is 150).
+	-- ONLY THE ROTATION MOVES. The position written is byte-identical to what we would have written
+	-- anyway, so the ~0.3 s position hold the server needs before our own packets count is untouched -
+	-- and k8x spins continuously while landing every one of its shots, so rotation is evidently free.
+	-- A PURELY RANDOM FACING IS NOT ENOUGH (the user's catch): sooner or later it lands on the one angle
+	-- that lets the stab through. And the stab is decided by ANGLE, not by where he is standing - our own
+	-- backstab is `setBackView(tRoot)`, which reads the victim's facing and sends it back as our view, so
+	-- their ragebot does the same to us. Turning to face them is therefore useless: they copy whatever we
+	-- are facing. What does work is knowing the value they are claiming and never sitting near it.
+	-- The game replicates it and the build reads it (`GetCameraRotation` -> `_data.CameraRotation`, a
+	-- Vector2 in radians, Y = yaw), so we read each melee enemy's claimed yaw and reject any facing
+	-- within SAFE_ARC of it. The choice stays random inside what is left, so it is still unpredictable.
+	local SPIN_RESCAN = 0.25  -- how often we re-ask who is holding a melee (not every frame)
+	local SAFE_ARC    = math.pi / 2  -- never face within this of a melee enemy's claimed view yaw
+	local spinOn, spinAt = false, -math.huge
+	local dangerYaws = {}
+
+	local function claimedYaw(f)
+		local ok, v = pcall(function() return f:GetCameraRotation() end)
+		if ok and typeof(v) == "Vector2" then
+			return v.Y
+		end
+		ok, v = pcall(function() return rawget(f, "_data").CameraRotation end)
+		if ok and typeof(v) == "Vector2" then
+			return v.Y
+		end
+		return nil
+	end
+
+	local function enemyMelee(now)
+		if now - spinAt < SPIN_RESCAN then
+			return spinOn
+		end
+		spinAt = now
+		local found = false
+		table.clear(dangerYaws)
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) then
+				pcall(function()
+					local f = ctx.fighterOf(p)
+					local it = f ~= nil and f.EquippedItem or nil
+					if it == nil or meleeInfo(it) ~= true then
+						return
+					end
+					found = true
+					local y = claimedYaw(f)
+					if y ~= nil then
+						dangerYaws[#dangerYaws + 1] = y
+					end
+				end)
+			end
+		end
+		spinOn = found
+		M.Spin = found
+		M.Dangers = #dangerYaws
+		return found
+	end
+
+	-- a random yaw that is at least SAFE_ARC from every angle a melee enemy is claiming to look along
+	local function safeYaw()
+		if #dangerYaws == 0 then
+			return rnd() * math.pi * 2
+		end
+		local best, bestGap = nil, -1
+		for _ = 1, 12 do
+			local cand = rnd() * math.pi * 2
+			local gap = math.huge
+			for _, d in ipairs(dangerYaws) do
+				local diff = math.abs((cand - d + math.pi) % (math.pi * 2) - math.pi)
+				if diff < gap then
+					gap = diff
+				end
+			end
+			if gap >= SAFE_ARC then
+				return cand
+			end
+			if gap > bestGap then
+				best, bestGap = cand, gap
+			end
+		end
+		return best or (rnd() * math.pi * 2)
+	end
+
+	-- keep the position, move only the facing, and only while a melee is actually out
+	local function spinWrap(cf, now)
+		if not enemyMelee(now) then
+			return cf
+		end
+		return CFrame.new(cf.Position) * CFrame.Angles(0, safeYaw(), 0)
+	end
+
+	local spot = nil          -- the position we hold, in world space
+	local spotAt = 0          -- when we took it
+	local spotSeen = 0        -- when somebody was last inside our reach
+	local holdUntil = 0       -- a packet is in flight until this time: do not move, for any reason
+	local holdCF = nil        -- the exact CFrame to keep writing while it is
+	local unanswered = 0      -- hits taken with nobody in reach to answer
+	local lastHitAt = -math.huge
+	local killAt, killStage = 0, nil   -- post-kill routine: "knife" -> "gun" -> "back" -> done
+	local homeSpot = nil               -- the spot we were killing from, to return to when rearmed
+	local function dropSpot()
+		spot = nil
+		M.Spot = nil
+	end
+
+	local function step()
+		local ch = lp.Character
+		local root = ch ~= nil and ch:FindFirstChild("HumanoidRootPart") or nil
+		local hum = ch ~= nil and ch:FindFirstChildOfClass("Humanoid") or nil
+		if root == nil or hum == nil or hum.Health <= 0 or not ctx.active() then
+			if M.State ~= "idle" then
+				restoreClient()
+				clearView()
+				M.State, M.Target = "idle", nil
+				dropSpot()
+				myHp = nil
+			end
+			return
+		end
+		if M.State == "idle" then
+			setSenderRate()
+		end
+		local now = os.clock()
+		local home = (pendingOld ~= nil and pendingOld.root == root and pendingOld.cf or root.CFrame).Position
+
+		classify(now)
+		damageSeen(now)
+		local hurt = panicCheck(hum)
+
+		-- A packet is in flight. Keep writing the SAME CFrame and ignore every reason to leave - being hit,
+		-- the target vanishing, the HP rule. 0.2 s costs us nothing (the Sniper's own cooldown is 1.5 s)
+		-- and it is the difference between a shot that resolves and one that never happened.
+		if holdCF ~= nil and now < holdUntil then
+			M.State = "strike"
+			setServerCF(root, spinWrap(holdCF, now), true)
+			return
+		end
+
+		local fighter = ctx.fighter()
+		local item = fighter ~= nil and fighter.EquippedItem or nil
+
+		-- THE POST-KILL ROUTINE, AND IT HAPPENS IN THE VOID. After a one-packet kill there is 2.65 s in
+		-- which we cannot fire at all: the Sniper's 1.5 s cooldown, then its 1.15 s equip. Paying that
+		-- mid-fight is what let a fast weapon kill us before our first shot ever left - but paying it
+		-- standing anywhere on the map is just as bad, because a body that cannot shoot back is a free
+		-- kill to anyone who walks past. The void at y = 2^31 is measured total immunity, so the whole
+		-- window is spent out there: Knife on, KNIFE_HOLD, Sniper back on, GUN_READY, and only then do we
+		-- return to the spot we were killing from - loaded, off cooldown, and visible for the first time.
+		if killStage ~= nil and fighter ~= nil then
+			local since = now - killAt
+			if killStage == "knife" then
+				-- the kill packet has resolved (the post-packet hold above ran first): take the Knife and
+				-- get out. The spot is remembered, not held - we are not standing anywhere for this.
+				local sl = slotFor(fighter, true)
+				if sl ~= nil then
+					equipSlot(fighter, sl)
+				end
+				if spot ~= nil then
+					homeSpot = spot
+				end
+				dropSpot()
+				killStage = "gun"
+			elseif killStage == "gun" and since >= KNIFE_HOLD then
+				local sl = slotFor(fighter, false)   -- the Sniper goes back on, still out of the world
+				if sl ~= nil then
+					equipSlot(fighter, sl)
+				end
+				killStage = "back"
+			elseif killStage == "back" and since >= KNIFE_HOLD + GUN_READY then
+				-- 2.65 s after the kill: loaded, off cooldown, and only now do we exist again
+				if homeSpot ~= nil then
+					spot, spotAt, spotSeen = homeSpot, now, now
+					M.Spot = spot
+					homeSpot = nil
+				end
+				killStage = nil
+			end
+			if killStage ~= nil then
+				-- THE WHOLE 2.65 s IS DEAD TIME - the Knife phase, the swap, the Sniper's equip - and we
+				-- cannot fire through any of it. Spending it standing on the map was simply handing a
+				-- free kill to anyone walking past; the void is measured total immunity, so that is where
+				-- it is spent. We come back only when the shot is loaded.
+				M.State = "void"
+				M.Target = nil
+				clearView()
+				setServerCF(root, CFrame.new(home.X, VOID_Y, home.Z), true)
+				return
+			end
+			item = fighter.EquippedItem
+		end
+
+		-- THE HP RULE. v4 and v5 left at an absolute 55 HP, whoever was standing there. Against a ragebot
+		-- that is backwards: it comes to US (measured - nothing lands from further than ~47 studs and
+		-- nothing at all from the void), so running only postpones the same death, and it throws away the
+		-- one moment this style is built to win, with the attacker committed inside our reach and his own
+		-- hold already spent. Our health is not what decides the trade; the WEAPON is. While the bag holds
+		-- something that kills in one packet and it is loaded, a trade at 10 HP is the same trade as at
+		-- 150: whoever fires first takes it, and from a spot we have held all round that is us. Only when
+		-- nothing in the bag can finish him in one packet does our own health matter - then he gets a
+		-- second packet in and we do not, the trade is arithmetically lost, and THAT is when we leave.
+		local void = nil
+		if ctx.holdFire ~= nil and ctx.holdFire() then
+			void = "hold fire"
+		elseif now < ctx.delayUntil() then
+			void = "start delay"
+		elseif now < dryUntil then
+			void = "dry"
+		elseif hum.Health <= LOW_HP and not oneShotReady(fighter) then
+			void = "outgunned"      -- low, and nothing here ends him in one packet: that trade is lost
+		elseif now < panicUntil then
+			void = "panic"          -- the spot itself failed: we are being hit from where we cannot answer
+		end
+		-- NOTE (the fix that mattered): taking a hit used to send us straight to the void. That threw away
+		-- the one moment this whole style is built to win. To hit us at all the attacker had to bring his
+		-- own server position next to ours (measured: no damage lands from further than ~47 studs, none at
+		-- all from the void), and he has just finished holding it for his own shot - so he is standing
+		-- right there, committed, inside our reach. Running then means we take the damage AND never answer
+		-- it, which is worse the faster our weapon is. So a hit is not a reason to leave any more: it is
+		-- the cue to fire. We only leave when there is nobody we can reach (he shot us from somewhere we
+		-- cannot answer) or when nothing in the bag can kill in one packet any more (the HP rule above).
+		-- SWAPPING MUST NOT COST US THE HOLD. Every trip to the void restarts the ~0.3 s the server needs
+		-- to have held our position before a shot of ours counts, and that hold is the only reason this
+		-- style lands anything at all. Equipping from the void was a safety instinct, not a rule - and
+		-- against UE it is the whole loss: it shows itself for ~0.2 s at a time, so a swap that costs the
+		-- hold means the next two or three of its windows go by with us unable to answer any of them.
+		-- A reload or an empty gun really does take time, so those still go to the void; a plain weapon
+		-- change now happens standing on the spot, and we simply do not fire until it is in our hands.
+		local swapping = false
+		if void == nil then
+			local reason = voidReason(item)
+			if reason == "swap" or (reason == nil and killStage == nil and (fighter == nil or not takeBestTool(fighter, item))) then
+				if spot ~= nil then
+					swapping = true     -- stay planted, keep the hold, hold fire until it is equipped
+				else
+					void = "swap"
+				end
+			elseif reason ~= nil then
+				void = reason           -- reloading or empty: that one is worth the trip
+			end
+		end
+		if void ~= nil then
+			M.State = void
+			M.Target = nil
+			dropSpot()
+			clearView()
+			setServerCF(root, CFrame.new(home.X, VOID_Y, home.Z), true)
+			if void == "empty" and item ~= nil then
+				reload(item)
+			end
+			return
+		end
+		item = fighter.EquippedItem
+		local reach = standDistance(item)
+
+		-- take a spot (once), then hold it. A spot is dropped only when it stops working: we were hit
+		-- (panic above), or nobody came near it for HOLD_IDLE.
+		if spot ~= nil and now - spotSeen > HOLD_IDLE then
+			dropSpot()
+		end
+		if spot == nil then
+			refreshOOB()
+			if touchesOOB(home) then
+				-- our own feet are in a killing OOB part: step off it before holding
+				local picked = nil
+				for i = 0, 7 do
+					local a = i * math.pi / 4
+					local cand = home + Vector3.new(math.cos(a) * 12, 0, math.sin(a) * 12)
+					if not touchesOOB(cand) then
+						picked = cand
+						break
+					end
+				end
+				if picked == nil then
+					M.State = "no spot"
+					setServerCF(root, CFrame.new(home.X, VOID_Y, home.Z), true)
+					return
+				end
+				spot = picked
+			else
+				spot = home
+			end
+			spotAt = now
+			spotSeen = now
+		end
+		M.Spot = spot
+
+		-- whoever is inside our weapon's distance right now. They came to us, so the shot is already loaded.
+		local victim, vRoot, vHead, best = nil, nil, nil, math.huge
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) and not (doomed[p] ~= nil and now < doomed[p]) then
+				local r, h = bodyOf(p)
+				if h ~= nil then
+					local pos = r.Position
+					if not inVoid(pos) and math.abs(pos.X) < MAX_COORD and math.abs(pos.Y) < MAX_COORD
+						and math.abs(pos.Z) < MAX_COORD and not invincible(p) then
+						local d = (h.Position - spot).Magnitude
+						if d <= reach and d < best then
+							victim, vRoot, vHead, best = p, r, h, d
+						end
+					end
+				end
+			end
+		end
+
+		-- hold the spot. This write never changes while the spot lasts, which is the whole point: the
+		-- server has had our position for as long as we have held it, so every shot from here is valid.
+		local face = victim ~= nil and vRoot.Position or (home + Vector3.new(0, 0, 1))
+		local holdNow = spinWrap(CFrame.lookAt(spot, Vector3.new(face.X, spot.Y, face.Z)), now)
+		setServerCF(root, holdNow, true)
+
+		if swapping then
+			M.State = "swap"
+			M.Target = nil
+			clearView()
+			if victim ~= nil then
+				spotSeen = now      -- somebody is standing here: the spot is still doing its job
+			end
+			return
+		end
+
+		if victim == nil then
+			-- HIT, AND WE NEVER EVEN FIRED. This branch used to go straight to the void on any hit, and
+			-- against a ragebot that is the losing move - the one that let UE beat us. UE materialises,
+			-- backstabs, and is back in the void before our next frame, so at the instant we process the
+			-- hit there is never anybody in reach. We therefore fled EVERY time, without having taken a
+			-- single shot, and paid the ~0.3 s hold again to come back - which is why its next window
+			-- always arrived before we were ready. But it IS coming back; that is what a ragebot does.
+			-- Standing still keeps the hold permanently satisfied, so the next time it appears on top of
+			-- us the shot is already loaded. A hit is not a reason to move.
+			-- The spot is abandoned only when hits keep landing while NOBODY ever comes into reach, which
+			-- is the one case we genuinely cannot answer from here: somebody shooting us from range.
+			if hurt then
+				if now - lastHitAt > UNANSWERED_FORGET then
+					unanswered = 0
+				end
+				unanswered += 1
+				lastHitAt = now
+			end
+			if unanswered >= UNANSWERED_MAX or now < panicUntil then
+				unanswered = 0
+				panicUntil = math.max(panicUntil, now + PANIC_COOL)
+				M.State = "panic"
+				M.Target = nil
+				dropSpot()
+				clearView()
+				setServerCF(root, CFrame.new(home.X, VOID_Y, home.Z), true)
+				return
+			end
+			M.State = "armed"
+			M.Target = nil
+			clearView()
+			return
+		end
+		unanswered = 0   -- somebody we can reach turned up: this spot works after all
+		-- somebody we can reach is there, so a hit we just took is answered instead of fled from
+		if hurt then
+			spotAt = math.min(spotAt, now - ARM_HOLD)  -- the spot is already held; do not re-arm
+		end
+		spotSeen = now
+		if M.Target ~= victim then
+			M.Strikes += 1
+		end
+		M.Target = victim
+		if now - spotAt < ARM_HOLD then
+			M.State = "arming"
+			return
+		end
+		M.State = "strike"
+		local isMelee = meleeInfo(item)
+		local origin = originFor(spot, vRoot, vHead)   -- chosen once, used by BOTH the view and the packet
+		if isMelee then
+			setBackView(vRoot)      -- his own facing: that is the backstab crit
+		else
+			-- v4's view: from our own eye at the head. The origin above sits on this very line, so the
+			-- camera and the packet describe the same shot (v15 pointed the camera at the origin
+			-- instead, which only matched while the origin was a sideways ring point).
+			setViewFrom(spot + EYE, vHead)
+		end
+		local fired = sendPacket(item, spot, vRoot, vHead, origin)
+		if fired then
+			holdUntil, holdCF = now + AFTER_STRIKE, holdNow   -- do not move until it has resolved
+			struck[victim] = now
+			local crit = item.Info ~= nil and tonumber(item.Info.CriticalDamage) or 0
+			if crit >= ONE_PACKET then
+				killAt, killStage = now, "knife"   -- start the post-kill routine
+				-- one packet is one kill; its damage lands up to STAB_WINDOW later, so stop shooting him
+				doomed[victim] = now + STAB_WINDOW
+			end
+		end
+	end
+
+	local conn = RunService.Heartbeat:Connect(function()
+		pcall(step)
+	end)
+
+	-- Faster than the Heartbeat: an enemy's replicated position lands inside a property-changed event, so
+	-- the moment he comes out of the void is seen at once instead of on the next frame.
+	local function watchEnemies()
+		for _, p in ipairs(Players:GetPlayers()) do
+			if isEnemy(p) then
+				local root = p.Character ~= nil and p.Character:FindFirstChild("HumanoidRootPart") or nil
+				if root ~= nil and not watched[root] then
+					watched[root] = true
+					root:GetPropertyChangedSignal("CFrame"):Connect(function()
+						if M.State == "idle" then
+							return
+						end
+						pcall(step)
+					end)
+				end
+			end
+		end
+	end
+	local watchConn = RunService.Heartbeat:Connect(function()
+		local now = os.clock()
+		if now - (M._nextWatch or 0) < 0.25 then
+			return
+		end
+		M._nextWatch = now + 0.25
+		pcall(watchEnemies)
+	end)
+
+	-- ---- readout -------------------------------------------------------------------------------
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MantisInfo"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 50
+	gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Position = UDim2.new(0.5, 0, 0.12, 0)
+	label.Size = UDim2.fromOffset(300, 80)
+	label.BackgroundColor3 = Color3.new(0, 0, 0)
+	label.BackgroundTransparency = 0.45
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextSize = 16
+	label.Font = Enum.Font.GothamMedium
+	label.Visible = false
+	label.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = label
+
+	local shownText = nil
+	local renderConn = RunService.RenderStepped:Connect(function()
+		if M.State == "idle" then
+			if label.Visible then
+				label.Visible = false
+			end
+			return
+		end
+		local target = M.Target
+		local hum = target ~= nil and target.Character ~= nil
+			and target.Character:FindFirstChildOfClass("Humanoid") or nil
+		local kind = "-"
+		if target ~= nil then
+			local e = track[target]
+			kind = e ~= nil and e.kind or "unknown"
+		end
+		local text = string.format("%s  %s\n%s %s (%s)%s\n%s %d   %s %d   %s %d",
+			ctx.t("Mantis"), ctx.t(M.State),
+			ctx.t("Target"), target ~= nil and target.Name or "-", kind,
+			hum ~= nil and string.format("  %d", math.floor(hum.Health + 0.5)) or "",
+			ctx.t("Shots"), M.Shots, ctx.t("Kills"), M.Kills, ctx.t("Strikes"), M.Strikes)
+		if text ~= shownText then
+			shownText = text
+			label.Text = text
+		end
+		if not label.Visible then
+			label.Visible = true
+		end
+	end)
+
+	M._dbg = {
+		spot = spotFor,
+		origin = originFor,
+		victim = function() return pickVictim(os.clock()) end,
+		classify = function()
+			classify(os.clock())
+			local out = {}
+			for _, p in ipairs(Players:GetPlayers()) do
+				if isEnemy(p) then
+					local e = track[p]
+					out[p.Name] = e ~= nil and { kind = e.kind, void = e.void, arrivedAt = e.arrivedAt } or nil
+				end
+			end
+			return out
+		end,
+	}
+
+	function M.Destroy()
+		pcall(function() conn:Disconnect() end)
+		pcall(function() watchConn:Disconnect() end)
+		pcall(function() renderConn:Disconnect() end)
+		pcall(function() RunService:UnbindFromRenderStep(renderBind) end)
+		pcall(function() gui:Destroy() end)
+		restoreClient()
+		clearView()
+		M.State, M.Target, M.Spot = "idle", nil, nil
+	end
+
+	return M
+end
+
+-- ---- menu language -----------------------------------------------------------------------------
+-- Every new KH feature has to read in 繁體中文 too, so these are the strings this module asks ctx.t()
+-- for; they are in the builds' K.T table.
+--   Mantis 螳螂 / Target 目標 / Shots 發 / Kills 擊殺 / Strikes 出手
+--   void 虛空 / commit 貼上去 / strike 出手 / panic 被打到,撤 / dry 打不中,停火
+--   hold fire 領先,不打 / start delay 回合開場等待 / swap 換武器 / reload 換彈 / empty 沒子彈 / no spot 沒有埋伏點
+
+tbl17.MANTIS = function()
+local cached = tbl17.cache.MANTIS
+if cached then
+return cached.c
+end
+local config = tbl17.bG()
+local module = mantisBuild({
+active = function()
+if tbl17.ragebotKeyOn ~= true or K.RagebotStyle(config.Data.Ragebot.KnifeMode) ~= "Mantis" then
+return false
+end
+return not (K.UndergroundActive ~= nil and K.UndergroundActive())
+end,
+delayUntil = function()
+if config.Data.Ragebot.StartDelay ~= true then
+return 0
+end
+return tbl17.ragebotStartDelayUntil or 0
+end,
+targetOrder = function()
+return config.Data.Ragebot.TargetOrder or "Off"
+end,
+isHacker = function(player)
+return K.IsTaggedHacker ~= nil and K.IsTaggedHacker(player) == true
+end,
+holdFire = function()
+if config.Data.Ragebot.EvadeWhenHacking ~= true or K.EnemyTeamHpBelowMine == nil or not K.EnemyTeamHpBelowMine() then
+return false
+end
+local players = cloneref(game:GetService("Players"))
+for _, player in players:GetPlayers() do
+if player ~= players.LocalPlayer and K.IsTaggedHacker(player) then
+local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+if humanoid ~= nil and humanoid.Health > 0 then
+return true
+end
+end
+end
+return false
+end,
+fighter = function()
+return tbl17.aS().FighterController.LocalFighter
+end,
+enum = function(name)
+return tbl17.cK().encode(name)
+end,
+remote = tbl17.aS().UseItemRemote,
+fighterOf = function(player)
+return tbl17.aS().FighterController._player_to_fighter[player]
+end,
+t = function(text)
+return K.T ~= nil and K.T(text) or text
+end,
+refs = function()
+local game2 = tbl17.aS()
+return { FighterController = game2.FighterController, ClientFighterCharacterJoints = game2.ClientFighterCharacterJoints, CameraController = game2.CameraController, UpdateCameraRotationRemote = game2.UpdateCameraRotationRemote }
+end,
+})
+tbl17.cache.MANTIS = { c = module }
+K.onUnload(function()
+pcall(module.Destroy)
+end)
+return module
+end
+end
 do -- jO
 local function fn35()
 tbl17.cJ()
@@ -87232,6 +88782,11 @@ local okLYC, lyRage = pcall(tbl17.LYC)
 if not okLYC then
 KQ("[Kicia Rebuild] Careful style (LY ragebot) failed to load: " .. tostring(lyRage))
 lyRage = nil
+end
+-- Mantis style: its own module, started once here (it idles until the style is picked)
+local okMT, mantisErr = pcall(tbl17.MANTIS)
+if not okMT then
+KQ("[Kicia Rebuild] Mantis style failed to load: " .. tostring(mantisErr))
 end
 
 -- Target HUD for the Careful style: the card takes kh's fighter state, so LY's current target (a
@@ -87356,7 +88911,7 @@ end
 -- values used while the ragebot is off.
 index2._ApplyHistoryFlags = function(arg, enabled)
 local khStyle = K.RagebotStyle(v115.Data.Ragebot.KnifeMode)
-local khHistory = enabled and not isUE() and not ueS.IsK8x() and khStyle ~= "Careful"
+local khHistory = enabled and not isUE() and not ueS.IsK8x() and khStyle ~= "Careful" and khStyle ~= "Mantis"
 v107(v108, "DFIntAssemblyHistoryBufferSize", khHistory and "2147483648" or "15")
 v107(v108, "DFIntAssemblyHistorySkipSize", khHistory and v86[18] or "8")
 arg._historyStyle = K.RagebotStyle(v115.Data.Ragebot.KnifeMode)
@@ -87574,6 +89129,19 @@ pcall(carefulTargetHud, arg)
 return
 end
 arg._lyCareful = false
+-- Mantis style runs on its own Heartbeat (module MT): KH's planner lets go once and stays out of it, and the
+-- assembly history flags go back to the off values (Mantis is not KH).
+if K.RagebotStyle(v115.Data.Ragebot.KnifeMode) == "Mantis" then
+if arg._enabled and arg._historyStyle ~= "Mantis" then
+arg:_ApplyHistoryFlags(true)
+end
+if not arg._mantisActive then
+arg._mantisActive = true
+arg:_Reset()
+end
+return
+end
+arg._mantisActive = false
 local innerContext = arg._innerContext
 if innerContext == nil then
 arg:_Reset()
