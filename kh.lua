@@ -106585,9 +106585,17 @@ do -- MUS
             state.lyricsSource = nil
             local best = nil
             local pending = 0
+            state.helperPending = isWw
             local function wanted() return alive and state.key == key end
             --  a candidate { src, title, artist, dur, lrc, tr, wordLines }: score it, keep it when it beats the one in use
             local function offer(c)
+                --  0987ww page: the helper is still matching the lyrics to this video: wait for its answer, so the lyrics do not
+                --  start on the online ones (timed to the studio recording) and then jump to another time mid-song
+                --  (a copy as long as the video, +-2 s, is the same recording: show it at once)
+                if isWw and c.src ~= "program" and not (tonumber(c.dur) and c.dur > 0 and duration > 0 and math.abs(c.dur - duration) <= 2) then
+                    local waited = 0
+                    while state.helperPending and waited < 15 and wanted() do task.wait(0.4) waited += 0.4 end
+                end
                 if not wanted() then return end
                 local lines = buildLyrics(c.lrc, c.tr or "", c.wordLines)
                 if not usable(lines) then return end
@@ -106643,6 +106651,7 @@ do -- MUS
                 for _ = 1, 40 do -- the helper searches NetEase / QQ / KuGou / Kuwo and matches them to the video in the background (up to ~40 s)
                     if not wanted() then return end
                     local data = getJson(HOST .. "/api/lyric")
+                    if wanted() then state.helperPending = data ~= nil and data.pending == true end
                     if data and data.hasLyric and type(data.lrc) == "string" and data.lrc ~= "" then
                         offer({
                             src = "program", title = data.title or title, artist = data.author or data.artist or artist,
@@ -106654,6 +106663,7 @@ do -- MUS
                     end
                     task.wait(1)
                 end
+                if wanted() then state.helperPending = false end
             end)
 
             local s = settings()
