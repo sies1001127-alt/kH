@@ -1,4 +1,4 @@
-﻿-- LPH_NO_VIRTUALIZE (Luraph macro). Marks the per-frame callbacks below so Luraph leaves them out of its VM;
+-- LPH_NO_VIRTUALIZE (Luraph macro). Marks the per-frame callbacks below so Luraph leaves them out of its VM;
 -- see https://docs.luarmor.net/insane-optimization-tricks-and-lph-macro-usage . This fallback keeps the plain
 -- script running when it is not obfuscated: it only returns the function unchanged. It has to stay at the very top.
 loadstring([[
