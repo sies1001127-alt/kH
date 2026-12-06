@@ -13334,6 +13334,13 @@ do
         ["Shows the song you are playing and its lyrics. Needs the 0987ww music helper running on this PC; it is read from 127.0.0.1:6767. Turning it on turns the Music page off."] = "顯示正在播放的歌曲與歌詞。需要在這台電腦執行 0987ww 音樂小幫手，從 127.0.0.1:6767 讀取。開啟它會自動關掉「音樂」頁。",
         ["The other music page is on: turn it off first"] = "另一個音樂頁正開著，請先把它關掉",
         ["The other music page was turned off"] = "另一個音樂頁已自動關閉",
+        ["Shows the song you are playing (the helper's own player, Spotify and most players) and its lyrics. Needs the 0987ww music helper running on this PC; it is read from 127.0.0.1:6767."] = "顯示正在播放的歌曲 (小幫手自己的播放器、Spotify 和大多數播放器) 與歌詞。需要在這台電腦執行 0987ww 音樂小幫手，從 127.0.0.1:6767 讀取。",
+        ["Song Request (Bilibili only)"] = "點歌 (只能點嗶哩嗶哩)",
+        ["Song name or Bilibili link (Bilibili only)..."] = "歌名，或貼嗶哩嗶哩網址 (只能點嗶哩嗶哩)...",
+        ["Only Bilibili songs can be requested: type a song name or paste a Bilibili video link"] = "只能點嗶哩嗶哩的歌：輸入歌名，或貼嗶哩嗶哩影片網址",
+        ["Song request (Bilibili only), volume, seek bar, player card or island, cover, 3D lyrics."] = "點歌 (只能點嗶哩嗶哩)、音量、可拉進度條、播放器卡片或音樂島、封面、3D 歌詞。",
+        ["Open the music helper and play a song"] = "請先開啟音樂小幫手並播一首歌",
+        ["The volume of the music helper's player (the songs you request). The player card and the island have the same slider"] = "音樂小幫手播放器的音量 (你點的歌)。播放器卡片和音樂島上也有同一個音量條",
         ["Player Style"] = "播放器樣式",
         ["Card"] = "卡片",
         ["Island"] = "音樂島",
@@ -78979,7 +78986,7 @@ return iz.c
 end
 end
 do -- i_
-local function fn35() tbl17 .aE(); tbl17 .hN();local I,W,N,P,a,e= tbl17 .iB(), tbl17 .iL(), tbl17 .iQ(), tbl17 .iR(), tbl17 .iZ(),{Visuals="rbxassetid://127234874352422",PlayerEsp="rbxassetid://85332511060401",Crosshair="rbxassetid://83752373575368",Weapon="rbxassetid://121406454377051",Camera="rbxassetid://114084146151777",Sound="rbxassetid://102139623610548"};return function(l,c)local E=c:AddTab({Label="Visuals",Icon=e.Visuals,Description="Player information, crosshair, weapon, camera, and sound visuals."});N(l,c,(E:AddTab({Label="Player ESP",Icon=e.PlayerEsp,Description="Player overlays, team-specific styling, and a synchronized preview."}):Grid({Columns=2})));tbl17.iQH()(l,c,(E:AddTab({Label="HUD",Icon=e.Camera,Description="On-screen HUDs: Division HUD, Team HUD and Score HUD."}):Grid({Columns=2})));W(l,c,(E:AddTab({Label="Crosshair",Icon=e.Crosshair,Description="Crosshair lines, images, text, motion, and target-follow effects."}):Grid({Columns=2})));a((E:AddTab({Label="Weapon Visuals",Icon=e.Weapon,Description="Viewmodel position, materials, motion, and projectile effects."}):Grid({Columns=2})));I((E:AddTab({Label="Camera & Screen",Icon=e.Camera,Description="Third person, camera field of view, overlays, and screen scaling."}):Grid({Columns=2})));P((E:AddTab({Label="Sound ESP",Icon=e.Sound,Description="Visualize footsteps and other sounds by source and loudness."}):Grid({Columns=2})));K.BuildMusicPage((E:AddTab({Label="Music",Icon=e.Sound,Description="Spotify now playing: player card or island, cover, 3D lyrics."}):Grid({Columns=2})));K.BuildWwMusicPage((E:AddTab({Label="0987ww音樂",Icon=e.Sound,Description="Song request (Bilibili), player card or island, cover, 3D lyrics."}):Grid({Columns=2})));K.BuildFriendswinePage((E:AddTab({Label="Friendswine",Icon=e.PlayerEsp,Description="The friends wine doll: players and dummies squash, widen and spin to a jelly bounce."}):Grid({Columns=2})));K.BuildGunAuraPage((E:AddTab({Label="Gun Aura",Icon=e.PlayerEsp,Description="3D rings and particles around the muzzle of your gun."}):Grid({Columns=2})));end;end
+local function fn35() tbl17 .aE(); tbl17 .hN();local I,W,N,P,a,e= tbl17 .iB(), tbl17 .iL(), tbl17 .iQ(), tbl17 .iR(), tbl17 .iZ(),{Visuals="rbxassetid://127234874352422",PlayerEsp="rbxassetid://85332511060401",Crosshair="rbxassetid://83752373575368",Weapon="rbxassetid://121406454377051",Camera="rbxassetid://114084146151777",Sound="rbxassetid://102139623610548"};return function(l,c)local E=c:AddTab({Label="Visuals",Icon=e.Visuals,Description="Player information, crosshair, weapon, camera, and sound visuals."});N(l,c,(E:AddTab({Label="Player ESP",Icon=e.PlayerEsp,Description="Player overlays, team-specific styling, and a synchronized preview."}):Grid({Columns=2})));tbl17.iQH()(l,c,(E:AddTab({Label="HUD",Icon=e.Camera,Description="On-screen HUDs: Division HUD, Team HUD and Score HUD."}):Grid({Columns=2})));W(l,c,(E:AddTab({Label="Crosshair",Icon=e.Crosshair,Description="Crosshair lines, images, text, motion, and target-follow effects."}):Grid({Columns=2})));a((E:AddTab({Label="Weapon Visuals",Icon=e.Weapon,Description="Viewmodel position, materials, motion, and projectile effects."}):Grid({Columns=2})));I((E:AddTab({Label="Camera & Screen",Icon=e.Camera,Description="Third person, camera field of view, overlays, and screen scaling."}):Grid({Columns=2})));P((E:AddTab({Label="Sound ESP",Icon=e.Sound,Description="Visualize footsteps and other sounds by source and loudness."}):Grid({Columns=2})));K.BuildWwMusicPage((E:AddTab({Label="0987ww音樂",Icon=e.Sound,Description="Song request (Bilibili only), volume, seek bar, player card or island, cover, 3D lyrics."}):Grid({Columns=2})));K.BuildFriendswinePage((E:AddTab({Label="Friendswine",Icon=e.PlayerEsp,Description="The friends wine doll: players and dummies squash, widen and spin to a jelly bounce."}):Grid({Columns=2})));K.BuildGunAuraPage((E:AddTab({Label="Gun Aura",Icon=e.PlayerEsp,Description="3D rings and particles around the muzzle of your gun."}):Grid({Columns=2})));end;end
 
 tbl17.i_ = function()
 local i = tbl17.cache.i_
@@ -106148,40 +106155,28 @@ do -- MUS
         local player = grid:AddSection({ Title = "Music Player", Side = "left" })
         local on = player:AddToggle({
             Label = "Music Lyrics",
-            Tooltip = withRequest and "Shows the song you are playing and its lyrics. Needs the 0987ww music helper running on this PC; it is read from 127.0.0.1:6767. Turning it on turns the Music page off."
-                or "Shows the song you are playing (Spotify and most players) and its lyrics. Needs NowPlaying.exe (or Now Playing) running on this PC; it is read from 127.0.0.1:9863. Turning it on turns the 0987ww music page off.",
+            Tooltip = "Shows the song you are playing (the helper's own player, Spotify and most players) and its lyrics. Needs the 0987ww music helper running on this PC; it is read from 127.0.0.1:6767.",
             Config = M("Enabled"),
-            OnChanged = function(v)
-                if v ~= true then return end
-                local cfg = tbl17.bG()
-                local other = cfg.Data and cfg.Data[otherKey]
-                if type(other) == "table" and other.Enabled == true then
-                    --  only one of the two music pages runs: turning this one on turns the other one off
-                    cfg:Set({ otherKey, "Enabled" }, false)
-                    local text = "The other music page was turned off"
-                    pcall(function() tbl17.aB().get():Notify(K.T and K.T(text) or text) end)
-                end
-            end,
         })
         player:AddColor({ Row = on.Row, Config = M("Color") })
-        if not withRequest then player:AddDropdown({ Label = "Player Style", Options = { "Card", "Island" }, Config = M("HudStyle") }) end
+        player:AddDropdown({ Label = "Player Style", Options = { "Card", "Island" }, Config = M("HudStyle") })
         player:AddToggle({ Label = "Player HUD", Tooltip = "Cover, title, artist, progress and the current line. Drag the card while the menu is open.", Config = M("Hud") })
         player:AddToggle({ Label = "Cover Art", Tooltip = "The album cover (read from the Now Playing program)", Config = M("Cover") })
         player:AddToggle({ Label = "Cover Color", Tooltip = "The player and the lyrics take the main color of the cover", Config = M("CoverColor") })
         player:AddSlider({ Label = "HUD Scale (%)", Min = 50, Max = 200, Config = M("Scale") })
-        if not withRequest then -- (the card only: the island sits at the top centre)
+        do -- (the card only: the island sits at the top centre)
             player:AddSlider({ Label = "HUD Position X (%)", Min = 0, Max = 100, Config = M("PosX") })
             player:AddSlider({ Label = "HUD Position Y (%)", Min = 0, Max = 100, Config = M("PosY") })
         end
         player:AddSlider({ Label = "Island Top (px)", Min = 0, Max = 300, Config = M("IslandY") })
         if withRequest then
-            player:AddSlider({ Label = "Volume (%)", Tooltip = "The volume of the music helper's player (the songs you request)", Min = 0, Max = 100, Step = 1, Config = M("Volume") })
+            player:AddSlider({ Label = "Volume (%)", Tooltip = "The volume of the music helper's player (the songs you request). The player card and the island have the same slider", Min = 0, Max = 100, Step = 1, Config = M("Volume") })
         end
 
         --  Song Request: search Bilibili here, the music helper on the PC plays it (K.MusicSearch / K.MusicPlay)
         if withRequest then
-        local wish = grid:AddSection({ Title = "Song Request", Side = "left" })
-        local nameBox = wish:AddTextBox({ Label = "Song Name", Placeholder = "Song name or Bilibili link..." })
+        local wish = grid:AddSection({ Title = "Song Request (Bilibili only)", Side = "left" })
+        local nameBox = wish:AddTextBox({ Label = "Song Name", Placeholder = "Song name or Bilibili link (Bilibili only)..." })
         local resultList, ids, first = nil, {}, nil
         local function say(text, extra)
             local shown = (K.T and K.T(text) or text) .. (extra or "")
@@ -106209,6 +106204,9 @@ do -- MUS
             if query == "" then return say("Type a song name first") end
             local pasted = string.match(query, "BV" .. string.rep("%w", 10))
             if pasted then return playSong({ id = pasted, title = pasted }) end
+            if string.find(query, "://", 1, true) or string.find(query, "www.", 1, true) or string.find(query, "youtu", 1, true) or string.find(query, "spotify", 1, true) then
+                return say("Only Bilibili songs can be requested: type a song name or paste a Bilibili video link")
+            end
             if searching or not K.MusicSearch then return end
             searching = true
             say("Searching...")
@@ -106273,8 +106271,7 @@ do -- MUS
         over:AddSlider({ Label = "Over-Head Size (%)", Min = 30, Max = 250, Step = 5, Config = M("EnemySize") })
         over:AddSlider({ Label = "Over-Head Glow", Tooltip = "How bright the lyrics over the enemies are with Neon Glow on: the higher, the more they bloom (too high and the letters wash out to white)", Min = 1, Max = 12, Step = 0.5, Config = M("EnemyGlow") })
     end
-    K.BuildMusicPage = function(grid) buildMusicSections(grid, "MusicLyrics", "MusicLyrics2", false) end   -- Visuals > Music: the original page
-    K.BuildWwMusicPage = function(grid) buildMusicSections(grid, "MusicLyrics2", "MusicLyrics", true) end  -- Visuals > 0987ww音樂: its own settings + Song Request
+    K.BuildWwMusicPage = function(grid) buildMusicSections(grid, "MusicLyrics2", nil, true) end  -- Visuals > 0987ww音樂: its own settings + Song Request
 
     --  One copy of the whole runtime (poll thread, HUD, 3D lyrics) per settings group: "MusicLyrics" reads the original
     --  Now Playing service (127.0.0.1:9863), "MusicLyrics2" (0987ww) reads the music helper (127.0.0.1:6767) and owns the
@@ -106791,26 +106788,15 @@ do -- MUS
         task.spawn(function()
             local tick = 0
             local sentVolume = nil
-            local wasOn = nil
+            do --  the old "Music" page is gone (one page now, read from the music helper): carry its on / off switch over
+                local old = config.Data and config.Data.MusicLyrics
+                if type(old) == "table" and old.Enabled == true then
+                    config:Set({ "MusicLyrics", "Enabled" }, false)
+                    config:Set({ KEY, "Enabled" }, true)
+                end
+            end
             while alive do
                 local s = settings()
-                if isWw and s and s.HudStyle ~= "Island" then config:Set({ KEY, "HudStyle" }, "Island") end
-                do
-                    --  only one of the two music pages can be on: the one that was just turned on turns the other one off
-                    --  (both on when the script starts: the 0987ww page gives way)
-                    local nowOn = s ~= nil and s.Enabled == true
-                    local other = config.Data and config.Data[OTHER]
-                    if nowOn and type(other) == "table" and other.Enabled == true then
-                        if wasOn == false then
-                            config:Set({ OTHER, "Enabled" }, false)
-                        elseif wasOn == nil and isWw then
-                            config:Set({ KEY, "Enabled" }, false)
-                            nowOn = false
-                            s = settings()
-                        end
-                    end
-                    wasOn = nowOn
-                end
                 if s and s.Enabled then
                     if tick % 3 == 0 then
                         local q, err = getJson(HOST .. "/api/query")
@@ -106938,7 +106924,7 @@ do -- MUS
         end
 
         --  HUD (2D): cover, title, artist, progress, current line -------------------------------------------------------
-        local W, H = 340, 104
+        local W, H = 340, 122
         local TX = 92 -- the text starts right of the cover picture
         local gui = create("ScreenGui", {
             Name = HttpService:GenerateGUID(false),
@@ -106981,7 +106967,12 @@ do -- MUS
         local barBack = create("Frame", { BackgroundColor3 = LINE, BorderSizePixel = 0, Position = UDim2.fromOffset(TX, 52), Size = UDim2.fromOffset(W - TX - 10, 3), ZIndex = 3, Parent = root })
         local barFill = create("Frame", { BackgroundColor3 = WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1), ZIndex = 4, Parent = barBack })
         local hudTime = label(TX, 60, W - TX - 10, 14, 11, FONT, GREY)
-        local hudLine = label(10, 84, W - 20, 18, 13, FONT_BOLD, WHITE, Enum.TextXAlignment.Center)
+        local hudLine = label(10, 102, W - 20, 18, 13, FONT_BOLD, WHITE, Enum.TextXAlignment.Center)
+        local cVolLabel = label(TX, 84, 28, 14, 10, FONT_BOLD, GREY)
+        local cVolBack = create("Frame", { BackgroundColor3 = LINE, BorderSizePixel = 0, Position = UDim2.fromOffset(TX + 32, 90), Size = UDim2.fromOffset(W - TX - 32 - 10 - 34, 3), ZIndex = 3, Parent = root })
+        local cVolFill = create("Frame", { BackgroundColor3 = WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = cVolBack })
+        local cVolPct = label(W - 10 - 34, 84, 34, 14, 10, FONT, GREY, Enum.TextXAlignment.Right)
+        cVolLabel.Text = "VOL"
         local drag = K.MakeHudDraggable(root, function(px, py)
             config:Set({ KEY, "PosX" }, px)
             config:Set({ KEY, "PosY" }, py)
@@ -107229,7 +107220,7 @@ do -- MUS
         --  open, and for a few seconds after the song or the play state changes. The buttons send the commands to the
         --  program (they need the mouse, so they work while the menu is open or the mouse is free).
         local UserInputService = game:GetService("UserInputService")
-        local ISL_W, ISL_H = 300, 150
+        local ISL_W, ISL_H = 300, 172
         local PILL_W, PILL_H = 210, 38
         local function control(cmd)
             if type(httpRequest) ~= "function" then return end
@@ -107329,6 +107320,80 @@ do -- MUS
             })
             create("UICorner", { CornerRadius = UDim.new(0, 1.5), Parent = cardPauseBars[i] })
         end
+
+        --  Seek bar + volume bar, on the card and on the island: drag the progress bar to jump to that time, drag the VOL bar to
+        --  set the volume of the music helper's player (the same "Volume (%)" setting as in the menu). Like the buttons they need
+        --  the mouse: they work while the menu is open or the mouse is free.
+        local function seekTo(ms)
+            ms = math.max(0, math.floor(ms))
+            state.posMs, state.posAt, state.posSynced = ms, os.clock(), false
+            if type(httpRequest) ~= "function" then return end
+            task.spawn(function()
+                pcall(httpRequest, { Url = HOST .. "/api/control?cmd=seek&ms=" .. ms, Method = "GET", Headers = { ["X-NowPlaying"] = "1" } })
+            end)
+        end
+        local barDrag = nil -- { hit, kind } while a bar is held
+        local function barMove(x)
+            local d = barDrag
+            if d == nil then return end
+            local r = math.clamp((x - d.hit.AbsolutePosition.X) / math.max(d.hit.AbsoluteSize.X, 1), 0, 1)
+            if d.kind == "seek" then
+                state.scrub = r
+            else
+                local v = math.floor(r * 100 + 0.5)
+                local cur = settings()
+                if not cur or cur.Volume ~= v then config:Set({ KEY, "Volume" }, v) end
+            end
+        end
+        local function barHit(parent, kind)
+            local hit = create("TextButton", {
+                BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", ZIndex = 8, Parent = parent,
+            })
+            hit.InputBegan:Connect(function(input)
+                local t = input.UserInputType
+                if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then return end
+                if kind == "seek" and state.duration <= 0 then return end
+                barDrag = { hit = hit, kind = kind }
+                barMove(input.Position.X)
+            end)
+            return hit
+        end
+        K.track(UserInputService.InputChanged:Connect(function(input)
+            local t = input.UserInputType
+            if barDrag ~= nil and (t == Enum.UserInputType.MouseMovement or t == Enum.UserInputType.Touch) then barMove(input.Position.X) end
+        end))
+        K.track(UserInputService.InputEnded:Connect(function(input)
+            local t = input.UserInputType
+            if barDrag == nil or (t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch) then return end
+            local d = barDrag
+            barDrag = nil
+            if d.kind == "seek" and state.scrub ~= nil then
+                local ms = state.scrub * state.duration * 1000
+                state.scrub = nil
+                seekTo(ms)
+            end
+        end))
+        local function shownPos() -- the time shown / drawn: the held seek position while dragging
+            if state.scrub ~= nil and state.duration > 0 then return state.scrub * state.duration * 1000 end
+            return positionMs(0)
+        end
+        local cSeekHit = barHit(root, "seek")
+        cSeekHit.Position = UDim2.fromOffset(TX, 45)
+        cSeekHit.Size = UDim2.fromOffset(W - TX - 10, 16)
+        local cVolHit = barHit(root, "volume")
+        cVolHit.Position = UDim2.fromOffset(TX + 32, 83)
+        cVolHit.Size = UDim2.fromOffset(W - TX - 32 - 10 - 34, 16)
+        local iSeekHit = barHit(islandFrame, "seek")
+        iSeekHit.Position = UDim2.fromOffset(14, 98)
+        iSeekHit.Size = UDim2.fromOffset(ISL_W - 28, 14)
+        local iVolLabel = islandText(10, FONT_BOLD, GREY)
+        iVolLabel.Text = "VOL"
+        local iVolBack = create("Frame", { BackgroundColor3 = LINE, BorderSizePixel = 0, ZIndex = 3, Parent = islandFrame })
+        create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = iVolBack })
+        local iVolFill = create("Frame", { BackgroundColor3 = WHITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = iVolBack })
+        create("UICorner", { CornerRadius = UDim.new(1, 0), Parent = iVolFill })
+        local iVolPct = islandText(10, FONT, GREY, Enum.TextXAlignment.Right)
+        local iVolHit = barHit(islandFrame, "volume")
 
         --  Material 3 wavy progress indicator (https://m3.material.io/components/progress-indicators): the played part is a wave
         --  that runs forward while the song plays and flattens when it is paused, then a gap, the straight remaining track and
@@ -107598,7 +107663,7 @@ do -- MUS
             end
             put(iLine, "Text", lyricText)
 
-            local pos = positionMs(0)
+            local pos = shownPos()
             local fraction = state.duration > 0 and math.clamp(pos / (state.duration * 1000), 0, 1) or 0
             iBarBack.Position = UDim2.fromOffset(14, 106)
             iBarBack.Size = UDim2.fromOffset(ISL_W - 28, 3)
@@ -107620,6 +107685,25 @@ do -- MUS
             put(iTimeR, "Text", clockText(state.duration))
             iTimeL.TextTransparency = 1 - open
             iTimeR.TextTransparency = 1 - open
+            iSeekHit.Visible = open > 0.5
+            --  volume row under the buttons
+            local vol = math.clamp(tonumber(s.Volume) or 100, 0, 100)
+            iVolLabel.Position = UDim2.fromOffset(14, 150)
+            iVolLabel.Size = UDim2.fromOffset(30, 14)
+            iVolLabel.TextTransparency = 1 - open
+            iVolBack.Position = UDim2.fromOffset(48, 156)
+            iVolBack.Size = UDim2.fromOffset(ISL_W - 28 - 34 - 34 - 4, 3)
+            iVolBack.BackgroundTransparency = 1 - open
+            iVolFill.Size = UDim2.fromScale(vol / 100, 1)
+            iVolFill.BackgroundColor3 = accent
+            iVolFill.BackgroundTransparency = 1 - open
+            iVolPct.Position = UDim2.fromOffset(ISL_W - 14 - 34, 150)
+            iVolPct.Size = UDim2.fromOffset(34, 14)
+            put(iVolPct, "Text", tostring(math.floor(vol + 0.5)))
+            iVolPct.TextTransparency = 1 - open
+            iVolHit.Position = UDim2.fromOffset(48, 149)
+            iVolHit.Size = UDim2.fromOffset(ISL_W - 28 - 34 - 34 - 4, 16)
+            iVolHit.Visible = open > 0.5
 
             iPlay.Text = state.paused and "\226\150\182" or "" -- ▶ (paused) or the drawn bars (playing)
             iPlay.TextSize = 24
@@ -107999,7 +108083,7 @@ do -- MUS
                 if state.hasSong then
                     put(hudTitle, "Text", state.shownTitle ~= "" and state.shownTitle or state.title)
                     put(hudArtist, "Text", (state.shownArtist ~= "" and state.shownArtist or state.artist) .. (state.album ~= "" and (" - " .. state.album) or ""))
-                    local pos = positionMs(0)
+                    local pos = shownPos()
                     put(barFill, "Size", UDim2.fromScale(state.duration > 0 and math.clamp(pos / (state.duration * 1000), 0, 1) or 0, 1))
                     put(hudTime, "Text", clockText(pos / 1000) .. " / " .. clockText(state.duration) .. "   " .. state.status)
                     local _, line = currentLine(positionMs(s.Offset or 0))
@@ -108012,11 +108096,15 @@ do -- MUS
                     put(hudTitle, "Text", "Music Lyrics")
                     put(hudArtist, "Text", state.status)
                     put(barFill, "Size", UDim2.fromScale(0, 1))
-                    put(hudTime, "Text", "Start NowPlaying.exe and play a song")
+                    put(hudTime, "Text", "Open the music helper and play a song")
                     put(hudLine, "Text", "")
                 end
             end
             if showHud then
+                local vol = math.clamp(tonumber(s.Volume) or 100, 0, 100)
+                put(cVolFill, "Size", UDim2.fromScale(vol / 100, 1))
+                put(cVolFill, "BackgroundColor3", accent)
+                put(cVolPct, "Text", tostring(math.floor(vol + 0.5)))
                 put(cardPlay, "Text", state.paused and "\226\150\182" or "") -- ▶ (paused) or the drawn bars (playing)
                 put(cardPlay, "TextColor3", accent)
                 for _, bar in cardPauseBars do
@@ -108216,8 +108304,7 @@ do -- MUS
         end)
     end
     K.StartMusic = function()
-        startMusic("MusicLyrics", "MusicLyrics2", (getgenv and getgenv().KiciaMusicHost) or "http://127.0.0.1:9863", false)
-        startMusic("MusicLyrics2", "MusicLyrics", (getgenv and getgenv().KiciaMusicHostWw) or "http://127.0.0.1:6767", true)
+        startMusic("MusicLyrics2", nil, (getgenv and getgenv().KiciaMusicHostWw) or "http://127.0.0.1:6767", true)
     end
 end
 --==========================================================================
