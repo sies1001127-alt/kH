@@ -12596,6 +12596,10 @@ do
         ["Theme"] = "主題",
         ["Theme Colors"] = "主題顏色",
         ["UI Style"] = "選單樣式",
+        ["Wheel"] = "轉盤",
+        ["Click to spin"] = "點一下隨機轉",
+        ["%d items"] = "%d 項",
+        ["Merry Christmas"] = "聖誕快樂",
         ["Classic (default) is the script's own menu. Material 3 is the same menu in Material Design 3 colours and shapes. Starlight is built into the script; if it fails, the classic menu is shown for that session."] = "Classic 是腳本原本的選單。Material 3 是同一個選單，換成 Material Design 3 的配色和圓角。Starlight 內建在腳本裡;如果載入失敗,這次會先顯示 Classic 選單。",
         ["Low-Load Mode"] = "低負載模式",
         ["Auto (window inactive)"] = "自動(視窗不在前景時)",
@@ -13954,11 +13958,14 @@ do
     }
     local done = setmetatable({}, { __mode = "k" })
     local labelDone = setmetatable({}, { __mode = "k" })
+    -- the class to patch, and (for a class whose __index is a function, like every Setsuna / Lite / Matcha / KH V2 /
+    -- Wheel class) the function that finds an inherited method; such a class is its own metatable
     local function classOf(o)
         local mt = getmetatable(o)
         if type(mt) == "table" then
             local idx = rawget(mt, "__index")
             if type(idx) == "table" then return idx end
+            if type(idx) == "function" then return mt, idx end
         end
         return nil
     end
@@ -13976,11 +13983,19 @@ do
             return orig(self, v, ...)
         end)
     end
-    local function patchClass(cls)
+    local function patchClass(cls, find, obj)
         if done[cls] then return end
         done[cls] = true
         for name, at in pairs(SPEC_ARG) do
-            local orig = cls[name]
+            local orig = rawget(cls, name)
+            if orig == nil then
+                if find ~= nil then
+                    local ok, f = pcall(find, obj, name)
+                    if ok then orig = f end
+                else
+                    orig = cls[name]
+                end
+            end
             if type(orig) == "function" then
                 pcall(rawset, cls, name, function(self, ...)
                     if L.lang ~= "zh" then return orig(self, ...) end
@@ -14009,8 +14024,8 @@ do
     end
     function wrapObj(o)
         if type(o) ~= "table" then return end
-        local cls = classOf(o)
-        if cls ~= nil then patchClass(cls) end
+        local cls, find = classOf(o)
+        if cls ~= nil then patchClass(cls, find, o) end
         -- objects with their own methods (dialogs) are patched as they are
         if rawget(o, "AddPage") ~= nil or rawget(o, "AddSection") ~= nil then patchClass(o) end
     end
@@ -33871,7 +33886,7 @@ end,
 end
 arg:AddDropdown({
 Label = "UI Style",
-Options = { "Starlight", "Lite", "Matcha", "KH V2", "Setsuna", "Setsuna Drop", "Classic", "Material 3" },
+Options = { "Starlight", "Lite", "Matcha", "KH V2", "Wheel", "Setsuna", "Setsuna Drop", "Classic", "Material 3" },
 Default = K.UIMode(),
 Tooltip = "Classic (default) is the script's own menu. Material 3 is the same menu in Material Design 3 colours and shapes. Starlight is built into the script; if it fails, the classic menu is shown for that session.",
 OnChanged = function(mode)
@@ -79290,6 +79305,7 @@ if mode=="Setsuna" and K.SetsunaUI~=nil then MenuClass=K.SetsunaUI.Menu end
 if mode=="Setsuna Drop" and K.SetsunaUI~=nil then MenuClass=K.SetsunaUI.Drop end
 if mode=="Matcha" and K.SetsunaUI~=nil and K.SetsunaUI.Matcha~=nil then MenuClass=K.SetsunaUI.Matcha end
 if mode=="KH V2" and K.SetsunaUI~=nil and K.SetsunaUI.V2~=nil then MenuClass=K.SetsunaUI.V2 end
+if mode=="Wheel" and K.SetsunaUI~=nil and K.SetsunaUI.Wheel~=nil then MenuClass=K.SetsunaUI.Wheel end
 local t=MenuClass.new({Icon=(K.LoadLogo and K.LoadLogo() or K.LithiumLogo),Title="LxYHook",Directory=K.AccountDir,Config=l.ReactiveStoreAdapter,ColorAnimation=l.ColorAnimation,Persistence=I,State=l.GeneralState,StateData=l.GeneralStateData,OnUnload=function()e:Destroy();end})
 if K.L10N then K.L10N.attach(t) end
 current=t
@@ -93569,7 +93585,7 @@ K.Mark("ui form")
 do
     -- one file per account (like the rest of its settings, in K.AccountDir), so each account keeps its own menu form
     local MODE_FILE = K.AccountDir .. "/ui_style.txt"
-    local function valid(m) return m == "Classic" or m == "Material 3" or m == "Starlight" or m == "Lite" or m == "Setsuna" or m == "Setsuna Drop" or m == "Matcha" or m == "KH V2" end
+    local function valid(m) return m == "Classic" or m == "Material 3" or m == "Starlight" or m == "Lite" or m == "Setsuna" or m == "Setsuna Drop" or m == "Matcha" or m == "KH V2" or m == "Wheel" end
     function K.UIMode()
         local m = getgenv().LxYUI
         if valid(m) then return m end
@@ -94767,7 +94783,7 @@ end
         end)
         if #modes > 1 then
             self._modeDropdown = sec:_make("Dropdown", {
-                Label = hostLabel .. " Mode",
+                Label = hostLabel .. ((K.L10N ~= nil and K.L10N.lang == "zh") and " 模式" or " Mode"),
                 Options = modes,
                 Default = self.Value.Mode,
                 OnChanged = function(m)
@@ -96749,7 +96765,7 @@ end
         end)
         if #modes > 1 then
             self._modeDropdown = sec:_make("Dropdown", {
-                Label = hostLabel .. " Mode",
+                Label = hostLabel .. ((K.L10N ~= nil and K.L10N.lang == "zh") and " 模式" or " Mode"),
                 Options = modes,
                 Default = self.Value.Mode,
                 OnChanged = function(mode)
@@ -99406,6 +99422,1359 @@ end
         end
     end
     end)() -- own function: the main chunk was at the 200 local register limit, so V2 gets its own registers
+    ----------------------------------------------------------------------------------------------- Wheel
+    -- Seventh form of the menu: "Wheel". The open page fills the left of the window; a big dial sits on the right edge
+    -- (only its left part shows, the window clips the rest). The tabs are written around the dial and the one at the
+    -- pointer (the diamond on the dial's left) is the open tab; its pages are the pills above the page area.
+    -- Drag the dial (after a flick it keeps turning and settles on a tab), scroll over it, click a tab name to turn the
+    -- dial to it, or click the hub for a random spin: wherever the dial stops, that tab opens.
+    -- It is a Matcha with another shell and theme, so it reuses the Lite widgets and every page builder works unchanged.
+    ;(function() -- own function, like KH V2: no new locals in the saturated chunk
+    local WH_W, WH_H, WH_HEAD = 880, 560, 46
+    local WH_R, WH_IN, WH_HUB, WH_LBL = 210, 80, 54, 146 -- dial radius, its centre's distance from the right edge, hub radius, tab-name radius
+    local WH_GAP = 18 -- the page area ends this far left of the dial
+    local WH_SIDE = WH_IN + WH_R + WH_GAP -- width the dial takes from the window
+    local RunSvc = game:GetService("RunService")
+    local WH_CORNER = 14
+    -- Builder Sans instead of the Gotham every Roblox menu uses (Gotham where this client has no Builder Sans)
+    local FB, FM, FR = Enum.Font.GothamBold, Enum.Font.GothamMedium, Enum.Font.Gotham
+    pcall(function() FB, FM, FR = Enum.Font.BuilderSansBold, Enum.Font.BuilderSansMedium, Enum.Font.BuilderSans end)
+    local FONT_MAP = { [Enum.Font.GothamBold] = FB, [Enum.Font.GothamBlack] = FB, [Enum.Font.GothamMedium] = FM, [Enum.Font.Gotham] = FR }
+    -- Christmas colours used as they are (not theme roles): gold trim, berry red, pine green, snow white
+    local XGOLD, XRED, XGREEN, XSNOW = Color3.fromRGB(242, 196, 96), Color3.fromRGB(214, 40, 52), Color3.fromRGB(40, 150, 84), Color3.fromRGB(250, 252, 255)
+
+    local SWheel = {}
+    SWheel.__lite = true
+    SWheel.__index = function(t, k)
+        local v = rawget(SWheel, k)
+        if v ~= nil then return v end
+        v = rawget(SMatcha, k)
+        if v ~= nil then return v end
+        v = rawget(SLite, k)
+        if v ~= nil then return v end
+        v = rawget(SMenu, k)
+        if v ~= nil then return v end
+        if isMethodName(k) then return function() return nil end end
+        return nil
+    end
+    SetsunaUI.Wheel = SWheel
+    function SWheel.new(opts) return newMenu(SWheel, opts) end
+
+    -- a holly sprig: two pointed leaves and three berries, drawn from frames (no image assets); sc scales it
+    local function holly(parent, x, y, sc, z, flip)
+        local g = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(40 * sc, 26 * sc),
+            BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = z, Rotation = flip and 180 or 0 }, parent)
+        local leafA, leafB = Color3.fromRGB(34, 122, 64), Color3.fromRGB(26, 98, 52)
+        for i, spec in ipairs({ { -9, -20, leafA }, { 9, 20, leafB } }) do
+            local leaf = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, spec[1] * sc, .5, 2 * sc), Size = UDim2.fromOffset(22 * sc, 10 * sc),
+                Rotation = spec[2], BackgroundColor3 = spec[3], BorderSizePixel = 0, ZIndex = z }, g)
+            mk("UICorner", { CornerRadius = UDim.new(1, 0) }, leaf)
+            -- the vein
+            mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.new(.8, 0, 0, math.max(1, sc)),
+                BackgroundColor3 = Color3.fromRGB(70, 160, 96), BackgroundTransparency = .3, BorderSizePixel = 0, ZIndex = z }, leaf)
+        end
+        for _, b in ipairs({ { 0, -2 }, { -4, 3 }, { 4, 3 } }) do
+            local berry = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, b[1] * sc, .5, b[2] * sc - 1), Size = UDim2.fromOffset(7 * sc, 7 * sc),
+                BackgroundColor3 = Color3.fromRGB(206, 30, 44), BorderSizePixel = 0, ZIndex = z + 1 }, g)
+            mk("UICorner", { CornerRadius = UDim.new(1, 0) }, berry)
+            mk("Frame", { Position = UDim2.fromScale(.2, .18), Size = UDim2.fromScale(.32, .32), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = .35,
+                BorderSizePixel = 0, ZIndex = z + 1 }, berry):SetAttribute("hl", true)
+        end
+        for _, c in ipairs(g:GetDescendants()) do
+            if c:IsA("Frame") and c:GetAttribute("hl") then mk("UICorner", { CornerRadius = UDim.new(1, 0) }, c) end
+        end
+        return g
+    end
+
+    -- lying snow along an edge: one continuous mass, not a row of balls. Circles overlap heavily (every 5 px) over a
+    -- solid band; their size follows three slow waves of different lengths, so the lip rises and dips unevenly. On a
+    -- top edge (hang = true) a faint shadow under the lip gives it some thickness.
+    local function snowLedge(parent, width, depth, hang, z)
+        local p1, p2, p3 = math.random() * 6.28, math.random() * 6.28, math.random() * 6.28
+        local yScale = hang and 0 or 1
+        mk("Frame", { AnchorPoint = Vector2.new(0, hang and 0 or 1), Position = UDim2.new(0, 0, yScale, 0), Size = UDim2.new(1, 0, 0, math.floor(depth * .45)),
+            BackgroundColor3 = XSNOW, BorderSizePixel = 0, Active = false, ZIndex = z }, parent)
+        local x = -4
+        while x < width + 8 do
+            local r = depth * (.5 + .22 * math.sin(x / 47 + p1) + .14 * math.sin(x / 19 + p2) + .06 * math.sin(x / 7.5 + p3))
+            r = math.max(2, r)
+            if hang then
+                local sh = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(0, x, 0, 2), Size = UDim2.fromOffset(r * 2, r * 2),
+                    BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = .82, BorderSizePixel = 0, Active = false, ZIndex = z - 1 }, parent)
+                circle(sh)
+            end
+            local c = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(0, x, yScale, 0), Size = UDim2.fromOffset(r * 2, r * 2),
+                BackgroundColor3 = XSNOW, BorderSizePixel = 0, Active = false, ZIndex = z }, parent)
+            circle(c)
+            x += 5
+        end
+    end
+
+    -- snow lying on a card: drawn entirely INSIDE the card (in a clipping strip along its top edge), so it never covers
+    -- the card above, the page around it or a popup, and looks the same folded or open. The mass hugs the top edge with
+    -- an uneven lip hanging down, and thins out to nothing over the rounded corners.
+    local function cardSnow(parent, z)
+        local strip = mk("Frame", { Position = UDim2.new(0, -8, 0, -6), Size = UDim2.new(1, 16, 0, 11), BackgroundTransparency = 1, BorderSizePixel = 0,
+            ClipsDescendants = true, Active = false, ZIndex = z }, parent)
+        local p1, p2, p3 = math.random() * 6.28, math.random() * 6.28, math.random() * 6.28
+        local function build()
+            for _, c in ipairs(strip:GetChildren()) do c:Destroy() end
+            local w = strip.AbsoluteSize.X
+            local k = strip.AbsoluteSize.Y / 11
+            if w <= 0 or k <= 0 then return end
+            w = w / k
+            local band = mk("Frame", { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -24, 0, 2), BackgroundColor3 = XSNOW, BorderSizePixel = 0, Active = false, ZIndex = z }, strip)
+            mk("UICorner", { CornerRadius = UDim.new(0, 1) }, band)
+            local x = 8
+            while x < w - 8 do
+                -- 0 at the card's corners, full a little way in
+                local edge = math.min(x - 6, w - 6 - x)
+                local fade = math.clamp(edge / 16, 0, 1)
+                local r = fade * (3.2 + 1.6 * math.sin(x / 31 + p1) + 1.0 * math.sin(x / 13 + p2) + .5 * math.sin(x / 5.5 + p3))
+                if r >= 1 then
+                    local c = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(x, 1), Size = UDim2.fromOffset(r * 2, r * 2),
+                        BackgroundColor3 = XSNOW, BorderSizePixel = 0, Active = false, ZIndex = z }, strip)
+                    circle(c)
+                end
+                x += 3
+            end
+        end
+        -- the card's width is known once it is laid out (and changes with the window)
+        local lastW = -1
+        strip:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+            local w = math.floor(strip.AbsoluteSize.X)
+            if math.abs(w - lastW) >= 2 then lastW = w task.defer(build) end
+        end)
+        task.defer(build)
+        return strip
+    end
+
+    local function wrap180(a)
+        a = a % 360
+        if a >= 180 then a -= 360 end
+        return a
+    end
+
+    local function wheelTheme()
+        local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
+        local function flat(c) return ColorSequence.new(c) end
+        return {
+            -- Christmas: deep pine greens, warm snow-white text, berry red accent blending into gold
+            Backgrounds = { Dark = rgb(9, 21, 16), Medium = rgb(16, 36, 27), Light = rgb(9, 21, 16), Groupbox = rgb(19, 42, 32), Highlight = rgb(32, 64, 48) },
+            Foregrounds = { Active = rgb(255, 255, 255), Light = rgb(248, 244, 236), Medium = rgb(160, 186, 170), Dark = rgb(52, 86, 68),
+                MediumHover = rgb(196, 216, 204), DarkHover = rgb(68, 104, 84) },
+            Miscellaneous = { Divider = rgb(38, 72, 56), Shadow = rgb(24, 50, 38), LighterShadow = rgb(19, 42, 32) },
+            -- the accent is berry red running into gold: toggles, slider fills, chips and bars carry it as a gradient
+            Accents = {
+                Main = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(196, 28, 44)), ColorSequenceKeypoint.new(.5, rgb(224, 52, 60)), ColorSequenceKeypoint.new(1, rgb(240, 182, 82)) }),
+                Brighter = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 120, 124)), ColorSequenceKeypoint.new(.5, rgb(255, 150, 140)), ColorSequenceKeypoint.new(1, rgb(255, 222, 150)) }),
+            },
+        }
+    end
+
+    function SWheel:_initTheme()
+        self._theme = wheelTheme()
+        self._themes = { Wheel = wheelTheme() }
+        self._themeExt = ".starlight"
+        self._themeDir = "Starlight Interface Suite/LxYHook/themes"
+        self._themeName = "Wheel"
+    end
+
+    function SWheel:_themeNames()
+        local names = SLite._themeNames(self)
+        table.insert(names, 1, "Wheel")
+        return names
+    end
+
+    function SWheel:_buildShell()
+        local gui = mk("ScreenGui", { Name = "Wheel Interface", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100000,
+            ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Enabled = false })
+        local placed = pcall(function() gui.Parent = gethui() end)
+        if not placed or gui.Parent == nil then gui.Parent = game:GetService("CoreGui") end
+        self._gui = gui
+        local dim = mk("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0, Modal = false }, gui)
+        self._dim = dim
+        local stage = mk("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 }, gui)
+        self._stage = stage
+        self._uiscale = mk("UIScale", {}, stage)
+
+        local win = mk("CanvasGroup", { AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(WH_W, WH_H), BorderSizePixel = 0,
+            ZIndex = 5, GroupTransparency = 1, Active = true }, stage)
+        self:_paint(win, "BackgroundColor3", "panel")
+        corner(win, WH_CORNER)
+        local wst = mk("UIStroke", { Thickness = 1.5, Transparency = .35, Color = XGOLD }, win)
+        self._win = win
+        self._winScale = mk("UIScale", { Scale = .965 }, win)
+        self._ctlW = { dd = 112, tb = 104 }
+        self._w, self._h = WH_W, WH_H
+        -- the window's backdrop: a soft top-to-bottom shade (a gradient on the CanvasGroup itself would tint everything)
+        local back = mk("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 0 }, win)
+        self:_paint(back, "BackgroundColor3", "panel")
+        self._wBack = back
+        mk("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(196, 198, 210)) }, back)
+        -- the dial's halo: two faint accent circles round the dial's centre
+        for _, h in ipairs({ { WH_R * 2 + 120, .93, XGREEN }, { WH_R * 2 + 46, .9, XRED } }) do
+            local halo = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(1, -WH_IN, .5, WH_HEAD / 2), Size = UDim2.fromOffset(h[1], h[1]),
+                BackgroundTransparency = h[2], BorderSizePixel = 0, ZIndex = 0 }, win)
+            circle(halo)
+            halo.BackgroundColor3 = h[3]
+        end
+
+        -- header: logo, brand, form pill, avatar and user name; also the drag handle
+        local me = game:GetService("Players").LocalPlayer
+        local head = mk("Frame", { Size = UDim2.new(1, 0, 0, WH_HEAD), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 2 }, win)
+        self._head = head
+        local logoX = 16
+        pcall(function()
+            local img = type(self.Icon) == "string" and self.Icon or ""
+            if img == "" then return end
+            local logo = mk("ImageLabel", { Position = UDim2.fromOffset(14, (WH_HEAD - 24) / 2), Size = UDim2.fromOffset(24, 24), BackgroundTransparency = 1,
+                Image = img, ScaleType = Enum.ScaleType.Fit, ZIndex = 2 }, head)
+            if K.AddLogoY then K.AddLogoY(logo, function(o) self:_paint(o, "ImageColor3", "acc") end) end
+            logoX = 46
+        end)
+        local brand = text(self, head, "LxYHook", 14, "text", true)
+        brand.Position, brand.Size = UDim2.fromOffset(logoX, 0), UDim2.fromOffset(74, WH_HEAD)
+        local pill = mk("Frame", { Position = UDim2.fromOffset(logoX + 78, (WH_HEAD - 22) / 2), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundTransparency = .84, BorderSizePixel = 0 }, head)
+        corner(pill, 11)
+        self:_paint(pill, "BackgroundColor3", "acc")
+        local pst = mk("UIStroke", { Thickness = 1, Transparency = .35 }, pill)
+        self:_paint(pst, "Color", "acc")
+        mk("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, pill)
+        local sub = text(self, pill, K.T("Wheel"), 12, "acc", true)
+        sub.Size, sub.AutomaticSize = UDim2.fromOffset(0, 22), Enum.AutomaticSize.X
+        local who = text(self, head, me and me.Name or "", 12, "dim", false)
+        who.Position, who.Size = UDim2.new(1, -196, 0, 0), UDim2.fromOffset(150, WH_HEAD)
+        who.TextXAlignment = Enum.TextXAlignment.Right
+        who.TextTruncate = Enum.TextTruncate.AtEnd
+        local av = mk("ImageLabel", { Position = UDim2.new(1, -40, .5, -13), Size = UDim2.fromOffset(26, 26), BorderSizePixel = 0,
+            Image = me and ("rbxthumb://type=AvatarHeadShot&id=" .. me.UserId .. "&w=48&h=48") or "" }, head)
+        circle(av)
+        self:_paint(av, "BackgroundColor3", "sel")
+        local avs = mk("UIStroke", { Thickness = 1.5 }, av)
+        self:_paint(avs, "Color", "acc")
+        -- an accent rule under the header that fades out at both ends
+        -- a string of fairy lights under the header: a sagging wire, bulbs in red / gold / green / white that twinkle
+        local wire = mk("Frame", { Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = .55, BorderSizePixel = 0, BackgroundColor3 = XGREEN }, head)
+        local bulbs = {}
+        local cols = { XRED, XGOLD, XGREEN, XSNOW }
+        for i = 0, math.floor(WH_W / 26) do
+            local x = 13 + i * 26
+            local sag = math.sin((x % 104) / 104 * math.pi) * 3
+            local col = cols[i % 4 + 1]
+            local glow = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(0, x, 1, sag + 2), Size = UDim2.fromOffset(12, 12),
+                BackgroundColor3 = col, BackgroundTransparency = .8, BorderSizePixel = 0, ZIndex = 2 }, head)
+            circle(glow)
+            local bulb = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(0, x, 1, sag + 2), Size = UDim2.fromOffset(5, 6),
+                BackgroundColor3 = col, BorderSizePixel = 0, ZIndex = 3 }, head)
+            circle(bulb)
+            bulbs[#bulbs + 1] = { bulb, glow, math.random() * math.pi * 2, .8 + math.random() * 1.6 }
+        end
+        self._wBulbs = bulbs
+        -- the greeting, in gold
+        local hi = text(self, head, K.T("Merry Christmas"), 15, "text", true)
+        hi.AnchorPoint = Vector2.new(.5, 0)
+        hi.Position, hi.Size = UDim2.new(.5, 40, 0, 0), UDim2.fromOffset(200, WH_HEAD)
+        hi.TextXAlignment = Enum.TextXAlignment.Center
+        hi.TextColor3 = XGOLD
+        pcall(function() hi.Font = Enum.Font.Fondamento end)
+        hi.ZIndex = 4
+        -- holly in the top left corner, over the snow
+        holly(win, 22, 8, .9, 7, false)
+        -- baubles hanging from the light string over the dial: a thread, a cap and a shiny ball; they sway a little
+        local orns = {}
+        for i, spec in ipairs({ { WH_W - 250, 26, XRED, 18 }, { WH_W - 196, 14, XGOLD, 14 }, { WH_W - 140, 34, XGREEN, 20 }, { WH_W - 84, 20, XRED, 15 }, { WH_W - 36, 10, XGOLD, 13 } }) do
+            local pivot = mk("Frame", { AnchorPoint = Vector2.new(.5, 0), Position = UDim2.fromOffset(spec[1], WH_HEAD), Size = UDim2.fromOffset(2, (spec[2] + spec[4]) * 2),
+                BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 8 }, win)
+            mk("Frame", { AnchorPoint = Vector2.new(.5, 0), Position = UDim2.fromScale(.5, 0), Size = UDim2.fromOffset(1, spec[2]), BackgroundColor3 = XGOLD,
+                BackgroundTransparency = .3, BorderSizePixel = 0, ZIndex = 8 }, pivot)
+            local cap = mk("Frame", { AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, spec[2]), Size = UDim2.fromOffset(spec[4] * .4, 4),
+                BackgroundColor3 = Color3.fromRGB(205, 175, 110), BorderSizePixel = 0, ZIndex = 9 }, pivot)
+            mk("UICorner", { CornerRadius = UDim.new(0, 1) }, cap)
+            local ball = mk("Frame", { AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, spec[2] + 3), Size = UDim2.fromOffset(spec[4], spec[4]),
+                BackgroundColor3 = spec[3], BorderSizePixel = 0, ZIndex = 8 }, pivot)
+            circle(ball)
+            local shine = mk("Frame", { Position = UDim2.fromScale(.22, .18), Size = UDim2.fromScale(.28, .28), BackgroundColor3 = Color3.new(1, 1, 1),
+                BackgroundTransparency = .4, BorderSizePixel = 0, ZIndex = 9 }, ball)
+            circle(shine)
+            mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .55), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Color3.new(1, 1, 1),
+                BackgroundTransparency = .7, BorderSizePixel = 0, ZIndex = 9 }, ball)
+            orns[i] = { pivot, math.random() * math.pi * 2, .7 + math.random() * .6 }
+        end
+        self._wOrns = orns
+        -- snow lying on the window's top edge and along its bottom (the window clips what lies outside it)
+        snowLedge(win, WH_W, 11, true, 6)
+        snowLedge(win, WH_W, 9, false, 55)
+        head.InputBegan:Connect(function(input)
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            self:_closePopup()
+            local sx, sy = pointer(input)
+            local start = win.Position
+            local moveConn, endConn
+            moveConn = UIS.InputChanged:Connect(function(i)
+                if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
+                local x, y = pointer(i)
+                local k = self._k
+                self._moved = true
+                win.Position = UDim2.fromOffset(start.X.Offset + (x - sx) / k, start.Y.Offset + (y - sy) / k)
+                self:_clampWin()
+            end)
+            endConn = UIS.InputEnded:Connect(function(i)
+                if i == input or i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+                    moveConn:Disconnect()
+                    endConn:Disconnect()
+                end
+            end)
+        end)
+
+        -- over the page area: the open tab's name, then its page pills (a tab with several pages)
+        local nav = mk("Frame", { Position = UDim2.fromOffset(0, WH_HEAD), Size = UDim2.new(1, -WH_SIDE, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, BorderSizePixel = 0 }, win)
+        mk("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, nav)
+        mk("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 6) }, nav)
+        -- the open tab's name, its place on the dial ("3 / 7"), and a short accent bar under it
+        local titleRow = mk("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, BorderSizePixel = 0, LayoutOrder = 0 }, nav)
+        local title = text(self, titleRow, "", 22, "text", true)
+        title.Size = UDim2.new(1, -60, 0, 26)
+        title.TextTruncate = Enum.TextTruncate.AtEnd
+        local count = text(self, titleRow, "", 12, "dim", false)
+        count.Position, count.Size = UDim2.new(1, -60, 0, 0), UDim2.fromOffset(52, 26)
+        count.TextXAlignment = Enum.TextXAlignment.Right
+        local bar = mk("Frame", { Position = UDim2.fromOffset(0, 29), Size = UDim2.fromOffset(28, 3), BorderSizePixel = 0 }, titleRow)
+        corner(bar, 2)
+        self:_paint(bar, "BackgroundColor3", "acc")
+        self._wTitle, self._wCount, self._wBar = title, count, bar
+        self._nav = nav
+
+        -- a faint line between the pages and the dial, fading out at the top and bottom
+        local split = mk("Frame", { Position = UDim2.new(1, -WH_SIDE + 4, 0, WH_HEAD + 14), Size = UDim2.new(0, 1, 1, -WH_HEAD - 28), BorderSizePixel = 0, ZIndex = 2 }, win)
+        self:_paint(split, "BackgroundColor3", "outline")
+        mk("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(.3, .2),
+            NumberSequenceKeypoint.new(.7, .2), NumberSequenceKeypoint.new(1, 1) }) }, split)
+
+        local body = mk("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, BorderSizePixel = 0 }, win)
+        self._body = body
+        local function place()
+            local y = WH_HEAD + math.floor(nav.AbsoluteSize.Y / (self._k or 1) + .5)
+            body.Position = UDim2.fromOffset(0, y)
+            body.Size = UDim2.new(1, -WH_SIDE, 1, -y)
+        end
+        nav:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+        self._placeBody = place
+        place()
+        -- a veil over the page area: while the dial turns, the page fades through it as it slides to the next one
+        local veil = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 50 }, body)
+        self:_paint(veil, "BackgroundColor3", "panel")
+        self._wVeil = veil
+
+        self:_buildDial(win)
+        self:_buildSnow(win)
+        self:_stylePage(head)
+        self:_stylePage(nav)
+
+        -- frosted glass: Starlight's acrylic (the Lite form's glass) behind a see-through window;
+        -- getgenv().KiciaLiteAcrylic = false leaves it out
+        if getgenv().KiciaLiteAcrylic ~= false then pcall(function() self:_makeGlass() end) end
+        self:_applyGlass(self._glass ~= nil)
+        task.spawn(function()
+            while not self._destroyed do
+                task.wait(.5)
+                if self._destroyed then break end
+                local glass = self._glass
+                if glass ~= nil and not glass.Model:IsDescendantOf(workspace) then
+                    pcall(function() glass.Frame:Destroy() end)
+                    self._glass, self._glassShown = nil, nil
+                    K._liteAcrylic = nil
+                    pcall(function() self:_makeGlass() end)
+                    self:_applyGlass(self._glassOn ~= false and self._glass ~= nil)
+                end
+                pcall(function() self:_setGlassShown(self._glassOn == true and gui.Enabled and win.GroupTransparency < 1) end)
+            end
+        end)
+
+        dim.Activated:Connect(function() self:_closePopup() end)
+        gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() self:_relayout() end)
+        self:_relayout()
+    end
+
+    -- snow, in two layers: a light fall inside the window and a heavier one over the whole screen behind the menu (a
+    -- child of the dimmer, so it sits above the dimmed game and below the window). Each flake has a depth: far ones are
+    -- small, faint and slow, near ones larger, brighter and faster. All of them drift with one gusting wind instead of
+    -- each swinging on its own. Neither layer is Active, so clicks go through. Also moves the lights and the baubles.
+    function SWheel:_buildSnow(win)
+        local inner = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 60 }, win)
+        local outer = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false, ZIndex = 1 }, self._dim)
+        local function reset(f, w, h, top)
+            local z = math.random() ^ 1.7 -- mostly far away
+            f.z = z
+            f.x = math.random() * w
+            f.y = top and -8 or math.random() * h
+            local size = 1.3 + z * 3.4
+            f.o.Size = UDim2.fromOffset(size, size)
+            f.o.BackgroundTransparency = .8 - z * .58
+            f.v = 34 + z * 110 + math.random() * 18
+            f.amp, f.fq, f.ph = 1.5 + z * 6, .3 + math.random() * .5, math.random() * 6.28
+        end
+        local sets = {}
+        for _, spec in ipairs({ { inner, 24, 60 }, { outer, 130, 1 } }) do
+            local list = {}
+            for i = 1, spec[2] do
+                local o = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), BackgroundColor3 = XSNOW, BorderSizePixel = 0, Active = false, ZIndex = spec[3] }, spec[1])
+                circle(o)
+                list[i] = { o = o }
+            end
+            sets[#sets + 1] = { layer = spec[1], list = list, ready = false }
+        end
+        local t = 0
+        self._trove:Connect(RunSvc.RenderStepped, function(dt)
+            if self._destroyed or not self._gui.Enabled then return end
+            dt = math.min(dt, 1 / 20)
+            t += dt
+            local wind = 18 * math.sin(t * .11) + 12 * math.sin(t * .31 + 1.3) + 6 * math.sin(t * .87 + .4)
+            for _, set in ipairs(sets) do
+                local w, h
+                if set.layer == inner then
+                    w, h = self._win.Size.X.Offset, self._win.Size.Y.Offset
+                else
+                    local a = set.layer.AbsoluteSize
+                    w, h = a.X, a.Y
+                end
+                if w > 0 and h > 0 then
+                    if not set.ready then
+                        set.ready = true
+                        for _, f in ipairs(set.list) do reset(f, w, h, false) end
+                    end
+                    for _, f in ipairs(set.list) do
+                        f.y += f.v * dt
+                        f.x += wind * (.35 + f.z) * dt
+                        if f.x > w + 10 then f.x -= w + 20 elseif f.x < -10 then f.x += w + 20 end
+                        if f.y > h + 8 then reset(f, w, h, true) end
+                        f.o.Position = UDim2.fromOffset(f.x + math.sin(t * f.fq + f.ph) * f.amp, f.y)
+                    end
+                end
+            end
+            for _, o in ipairs(self._wOrns or {}) do
+                o[1].Rotation = math.sin(t * o[3] + o[2]) * 7
+            end
+            for _, b in ipairs(self._wBulbs or {}) do
+                local k = .5 + .5 * math.sin(t * b[4] + b[3])
+                b[1].BackgroundTransparency = .05 + (1 - k) * .45
+                b[2].BackgroundTransparency = .62 + (1 - k) * .34
+            end
+        end)
+    end
+
+    -- glass on: the window's backdrop, cards and lens turn see-through over the blurred game
+    -- the Lite form's glass part is made 3.2 % taller than its window (blur leaked above and below this one) and its
+    -- frame has 8 px corners: here the part matches the window exactly and the frame follows the window's corners
+    function SWheel:_makeGlass()
+        SLite._makeGlass(self)
+        local glass = self._glass
+        if glass == nil then return end
+        pcall(function() glass.Model.Size = Vector3.new(1, 1, .001) end)
+        pcall(function()
+            for _, c in ipairs(glass.Frame:GetDescendants()) do
+                if c:IsA("UICorner") then c.CornerRadius = UDim.new(0, WH_CORNER) end
+            end
+            local c = glass.Frame:FindFirstChildOfClass("UICorner")
+            if c ~= nil then c.CornerRadius = UDim.new(0, WH_CORNER) end
+        end)
+    end
+
+    function SWheel:_applyGlass(on)
+        local glass = self._glass
+        on = on == true and glass ~= nil
+        self._glassOn = on
+        self._win.BackgroundTransparency = on and 1 or 0
+        if self._wBack ~= nil then self._wBack.BackgroundTransparency = on and .28 or 0 end
+        if glass ~= nil then
+            glass.Frame.Visible = on
+            pcall(function() self:_setGlassShown(on and self._gui.Enabled) end)
+        end
+    end
+
+    -- the dial: a disk, a ring, spokes between the tabs, rim ticks, a fixed lens at the pointer, the hub, and one
+    -- transparent button on top that takes every press (drag, flick, click on a name, click on the hub)
+    function SWheel:_buildDial(win)
+        local holder = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(1, -WH_IN, .5, WH_HEAD / 2),
+            Size = UDim2.fromOffset(WH_R * 2, WH_R * 2), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6 }, win)
+        local function lerp(a, b, t) return a:Lerp(b, t) end
+        -- the face: an outer band (ticks) and a darker inner field (names, spokes); lit from the left
+        local disk = mk("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 6 }, holder)
+        circle(disk)
+        self:_paint(disk, "BackgroundColor3", "box")
+        mk("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 152, 165)) }, disk)
+        local rim = mk("UIStroke", { Thickness = 3 }, disk)
+        rim.Color = Color3.new(1, 1, 1)
+        local rimGrad = mk("UIGradient", {}, rim)
+        local field = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset((WH_R - 24) * 2, (WH_R - 24) * 2),
+            BackgroundTransparency = .25, BorderSizePixel = 0, ZIndex = 6 }, holder)
+        circle(field)
+        self:_paint(field, "BackgroundColor3", "panel")
+        mk("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 172, 185)) }, field)
+        local fst = mk("UIStroke", { Thickness = 1, Transparency = .35 }, field)
+        self:_paint(fst, "Color", "outline")
+
+        -- the lens: a fixed, softly lit box at the pointer that the names turn through
+        local lensGlow = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(WH_R - WH_LBL + 4, WH_R), Size = UDim2.fromOffset(150, 46),
+            BackgroundTransparency = .9, BorderSizePixel = 0, ZIndex = 8 }, holder)
+        corner(lensGlow, 14)
+        self:_paint(lensGlow, "BackgroundColor3", "acc")
+        local lens = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(WH_R - WH_LBL + 4, WH_R), Size = UDim2.fromOffset(138, 36),
+            BackgroundTransparency = .1, BorderSizePixel = 0, ZIndex = 8 }, holder)
+        corner(lens, 10)
+        self:_paint(lens, "BackgroundColor3", "sel")
+        mk("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(185, 187, 200)), Rotation = 90 }, lens)
+        local lst = mk("UIStroke", { Thickness = 1.5, Transparency = .05, Color = XGOLD }, lens)
+
+        -- the hub: logo, place on the dial, and the spin hint
+        local hub = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(WH_HUB * 2, WH_HUB * 2),
+            BorderSizePixel = 0, ZIndex = 10 }, holder)
+        circle(hub)
+        self:_paint(hub, "BackgroundColor3", "sel")
+        mk("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(140, 142, 156)) }, hub)
+        local hst = mk("UIStroke", { Thickness = 2, Color = XGOLD }, hub)
+        local hubScale = mk("UIScale", {}, hub)
+        -- a wreath round the hub: a green ring with red berries and a sprig of holly on top
+        local wreath = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(WH_HUB * 2 + 14, WH_HUB * 2 + 14),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 9 }, holder)
+        circle(wreath)
+        mk("UIStroke", { Thickness = 7, Color = Color3.fromRGB(30, 110, 58) }, wreath)
+        local inner = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.new(1, -6, 1, -6),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 9 }, wreath)
+        circle(inner)
+        mk("UIStroke", { Thickness = 2, Color = Color3.fromRGB(52, 150, 84), Transparency = .3 }, inner)
+        for i = 0, 11 do
+            local a = math.rad(i * 30 + 15)
+            local rr = WH_HUB + 7
+            local berry = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, rr * math.cos(a), .5, rr * math.sin(a)),
+                Size = UDim2.fromOffset(i % 3 == 0 and 7 or 5, i % 3 == 0 and 7 or 5), BackgroundColor3 = i % 3 == 0 and Color3.fromRGB(214, 34, 46) or XGOLD,
+                BorderSizePixel = 0, ZIndex = 10 }, wreath)
+            circle(berry)
+        end
+        holly(holder, WH_R, WH_R - WH_HUB - 8, .8, 11, false)
+        local hubTop = WH_HUB - 34
+        pcall(function()
+            local img = type(self.Icon) == "string" and self.Icon or ""
+            if img == "" then return end
+            local logo = mk("ImageLabel", { AnchorPoint = Vector2.new(.5, 0), Position = UDim2.new(.5, 0, 0, WH_HUB - 38), Size = UDim2.fromOffset(30, 30),
+                BackgroundTransparency = 1, Image = img, ScaleType = Enum.ScaleType.Fit, ZIndex = 11 }, hub)
+            if K.AddLogoY then K.AddLogoY(logo, function(o) self:_paint(o, "ImageColor3", "acc") end) end
+            hubTop = WH_HUB - 6
+        end)
+        local hubCount = text(self, hub, "", 13, "acc", true)
+        hubCount.Position, hubCount.Size = UDim2.fromOffset(6, hubTop), UDim2.new(1, -12, 0, 16)
+        hubCount.TextXAlignment = Enum.TextXAlignment.Center
+        hubCount.ZIndex = 11
+        local hubHint = text(self, hub, K.T("Click to spin"), 11, "dim", false)
+        hubHint.Position, hubHint.Size = UDim2.fromOffset(4, hubTop + 18), UDim2.new(1, -8, 0, 14)
+        hubHint.TextXAlignment = Enum.TextXAlignment.Center
+        hubHint.TextTruncate = Enum.TextTruncate.AtEnd
+        hubHint.ZIndex = 11
+        -- no name in the hub: the lens already shows it
+        local hubName = { Text = "" }
+
+        -- the pointer: a gold star with a warm glow, sitting on the rim on the left (rotation 45 = upright, see the kick)
+        local ptrGlow = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(-4, WH_R), Size = UDim2.fromOffset(34, 34),
+            BackgroundColor3 = XGOLD, BackgroundTransparency = .78, BorderSizePixel = 0, ZIndex = 12 }, holder)
+        circle(ptrGlow)
+        local ptr = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromOffset(-4, WH_R), Size = UDim2.fromOffset(34, 34),
+            Rotation = 45, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 12 }, holder)
+        mk("TextLabel", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromScale(1, 1), Rotation = -45,
+            BackgroundTransparency = 1, Text = "★", TextSize = 30, Font = Enum.Font.GothamBold, TextColor3 = XGOLD,
+            TextStrokeTransparency = .35, TextStrokeColor3 = Color3.fromRGB(120, 70, 10), ZIndex = 12 }, ptr)
+
+        local hit = mk("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 13 }, holder)
+
+        local d = {
+            holder = holder, hubName = hubName, hubCount = hubCount, ptr = ptr, ptrGlow = ptrGlow, rimGrad = rimGrad, lensStroke = lst, lensGlow = lensGlow,
+            objs = {}, labels = {}, spokes = {}, ticks = {},
+            rot = 0, vel = 0, step = 360, mode = nil, target = 0, drag = false, live = nil, dirty = true, hover = nil, hubHot = false,
+        }
+        self._dial = d
+        -- a candy-cane rim: red and white stripes that turn with the dial
+        local function rimColours()
+            local kps, n = {}, 9
+            for i = 0, n - 1 do
+                local c = i % 2 == 0 and XRED or XSNOW
+                kps[#kps + 1] = ColorSequenceKeypoint.new(i / n + (i == 0 and 0 or .012), c)
+                kps[#kps + 1] = ColorSequenceKeypoint.new((i + 1) / n - (i == n - 1 and 0 or .012), c)
+            end
+            rimGrad.Color = ColorSequence.new(kps)
+        end
+        self:_onTheme(rimGrad, rimColours)
+
+        -- hover: a name lights up; the hub grows a little
+        local function hoverAt(x, y)
+            local cx, cy, sc = d.centre()
+            local dx, dy = (x - cx) / sc, (y - cy) / sc
+            local dist = math.sqrt(dx * dx + dy * dy)
+            local hot = dist <= WH_HUB
+            if hot ~= d.hubHot then
+                d.hubHot = hot
+                tween(hubScale, .18, { Scale = hot and 1.07 or 1 })
+                tween(hst, .18, { Thickness = hot and 3 or 2 })
+            end
+            local best = nil
+            if not hot and dist <= WH_R and #d.labels > 0 then
+                local ang = math.deg(math.atan2(dy, dx))
+                local bestDiff = d.step / 2
+                for i = 1, #d.labels do
+                    local diff = math.abs(wrap180(180 + (i - 1) * d.step - d.rot - ang))
+                    if diff < bestDiff then best, bestDiff = i, diff end
+                end
+            end
+            if best ~= d.hover then
+                d.hover = best
+                d.dirty = true
+            end
+        end
+        hit.MouseMoved:Connect(function()
+            local p = UIS:GetMouseLocation()
+            local inset = GuiSvc:GetGuiInset()
+            hoverAt(p.X - inset.X, p.Y - inset.Y)
+        end)
+        hit.MouseLeave:Connect(function()
+            if d.hubHot then
+                d.hubHot = false
+                tween(hubScale, .18, { Scale = 1 })
+                tween(hst, .18, { Thickness = 2 })
+            end
+            if d.hover ~= nil then
+                d.hover = nil
+                d.dirty = true
+            end
+        end)
+
+        local function centre()
+            local ap, as = holder.AbsolutePosition, holder.AbsoluteSize
+            return ap.X + as.X / 2, ap.Y + as.Y / 2, math.max(as.X, 1) / (WH_R * 2)
+        end
+        d.centre = centre
+
+        hit.InputBegan:Connect(function(input)
+            if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            if self._destroyed then return end
+            self:_closePopup()
+            local sx, sy = pointer(input)
+            local cx, cy = centre()
+            local prev = math.deg(math.atan2(sy - cy, sx - cx))
+            local moved = false
+            d.drag, d.mode, d.vel = true, nil, 0
+            d.samples = { { os.clock(), d.rot } }
+            local moveConn, endConn
+            moveConn = UIS.InputChanged:Connect(function(i)
+                if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
+                local x, y = pointer(i)
+                if not moved and (x - sx) ^ 2 + (y - sy) ^ 2 < 36 then return end
+                moved = true
+                local ccx, ccy, sc = centre()
+                if (x - ccx) ^ 2 + (y - ccy) ^ 2 < (14 * sc) ^ 2 then return end -- too close to the centre to read an angle
+                local ang = math.deg(math.atan2(y - ccy, x - ccx))
+                -- the names follow the finger round the dial
+                d.rot -= wrap180(ang - prev)
+                prev = ang
+                local now = os.clock()
+                local s = d.samples
+                s[#s + 1] = { now, d.rot }
+                while #s > 2 and now - s[1][1] > .1 do table.remove(s, 1) end
+                d.dirty = true
+            end)
+            endConn = UIS.InputEnded:Connect(function(i)
+                if not (i == input or i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then return end
+                moveConn:Disconnect()
+                endConn:Disconnect()
+                d.drag = false
+                d.dirty = true
+                if self._destroyed then return end
+                if not moved then
+                    self:_wheelClick(sx, sy)
+                    return
+                end
+                -- the flick speed of the last 0.1 s; none if the dial was held still before letting go
+                local now, s = os.clock(), d.samples
+                local first, last = s[1], s[#s]
+                local vel = 0
+                if first ~= nil and now - first[1] > .01 and now - last[1] < .08 then vel = (last[2] - first[2]) / (now - first[1]) end
+                d.vel = clamp(vel, -1800, 1800)
+                if math.abs(d.vel) > 90 then
+                    d.mode = "coast"
+                else
+                    d.vel, d.mode = 0, "snap"
+                    d.target = math.floor(d.rot / d.step + .5) * d.step
+                end
+            end)
+        end)
+        -- scroll over the dial: one tab per notch
+        hit.InputChanged:Connect(function(input)
+            if input.UserInputType ~= Enum.UserInputType.MouseWheel or d.drag or #d.labels == 0 then return end
+            local dir = input.Position.Z > 0 and -1 or 1
+            local base = d.mode == "snap" and d.target or math.floor(d.rot / d.step + .5) * d.step
+            d.target, d.mode, d.vel = base + dir * d.step, "snap", 0
+        end)
+
+        self._trove:Connect(RunSvc.RenderStepped, function(dt) self:_wheelStep(dt) end)
+        self:_onTheme(d, function() d.live = nil; self:_wheelRender() end)
+    end
+
+    -- a press that did not move: the hub spins the dial, a tab name turns the dial to that tab
+    function SWheel:_wheelClick(x, y)
+        local d = self._dial
+        local n = #d.labels
+        if n == 0 then return end
+        local cx, cy, sc = d.centre()
+        local dx, dy = (x - cx) / sc, (y - cy) / sc
+        local dist = math.sqrt(dx * dx + dy * dy)
+        if dist <= WH_HUB then
+            d.vel = (math.random() < .5 and -1 or 1) * (900 + math.random() * 800)
+            d.mode = "coast"
+            return
+        end
+        if dist > WH_R + 6 then return end
+        local ang = math.deg(math.atan2(dy, dx))
+        local best, bestDiff = nil, math.huge
+        for i = 1, n do
+            local diff = math.abs(wrap180(180 + (i - 1) * d.step - d.rot - ang))
+            if diff < bestDiff then best, bestDiff = i, diff end
+        end
+        if best == nil then return end
+        if best == d.live and d.mode == nil then
+            self:_wheelLand()
+        else
+            self:_wheelTurnTo(best, false)
+        end
+    end
+
+    -- turn the dial so tab idx sits at the pointer (the short way round)
+    function SWheel:_wheelTurnTo(idx, instant)
+        local d = self._dial
+        if d == nil or #d.labels == 0 then return end
+        local delta = wrap180((idx - 1) * d.step - d.rot)
+        if instant then
+            d.rot, d.mode, d.vel = d.rot + delta, nil, 0
+            self:_wheelRender()
+            return
+        end
+        if math.abs(delta) < .05 and d.mode == nil then return end
+        d.target, d.mode, d.vel = d.rot + delta, "snap", 0
+    end
+
+    -- the dial stopped: open the tab at the pointer (its last page, else its first)
+    function SWheel:_wheelLand()
+        local d = self._dial
+        local n = #self._tabs
+        if n == 0 then return end
+        d.rot = d.rot % (d.step * n)
+        local idx = (math.floor(d.rot / d.step + .5) % n) + 1
+        local tab = self._tabs[idx]
+        if tab == nil then return end
+        if self._tab == tab and self._page ~= nil and self._page._tab == tab then return end
+        d.landing = true
+        local target = tab._lastPage or tab._pages[1]
+        if target ~= nil then
+            -- runs up to the first yield right here, so _showTab sees d.landing
+            task.spawn(function() self:_openPage(target) end)
+        else
+            self:_showTab(tab)
+        end
+        d.landing = false
+    end
+
+    function SWheel:_wheelStep(dt)
+        local d = self._dial
+        if d == nil or self._destroyed then return end
+        if d.drag or d.mode == nil or #d.labels == 0 then
+            if d.dirty then
+                d.dirty = false
+                self:_wheelRender()
+            end
+            return
+        end
+        dt = math.min(dt, 1 / 20)
+        if d.mode == "coast" then
+            d.rot += d.vel * dt
+            d.vel *= math.exp(-2.4 * dt)
+            if math.abs(d.vel) < 80 then
+                d.mode, d.vel = "snap", 0
+                d.target = math.floor(d.rot / d.step + .5) * d.step
+            end
+        end
+        if d.mode == "snap" then
+            local diff = d.target - d.rot
+            if math.abs(diff) < .05 then
+                d.rot, d.mode = d.target, nil
+                self:_wheelRender()
+                self:_wheelLand()
+                return
+            end
+            d.rot += diff * (1 - math.exp(-13 * dt))
+        end
+        self:_wheelRender()
+    end
+
+    -- place every name, spoke and tick for the dial's current angle; the name at the pointer is large and lit
+    function SWheel:_wheelRender()
+        local d = self._dial
+        if d == nil then return end
+        d.dirty = false
+        local n = #d.labels
+        if n == 0 then return end
+        local pal, step, rot = self._pal, d.step, d.rot
+        local live = (math.floor(rot / step + .5) % n) + 1
+        local mid = (WH_HUB + 10 + WH_R - 26) / 2
+        for i, lbl in ipairs(d.labels) do
+            local a = 180 + (i - 1) * step - rot
+            local r = math.rad(a)
+            lbl.Position = UDim2.fromOffset(WH_R + WH_LBL * math.cos(r), WH_R + WH_LBL * math.sin(r))
+            local on, hov = i == live, i == d.hover
+            lbl.TextSize = on and 16 or 13
+            lbl.Font = on and FB or FM
+            lbl.TextColor3 = (on or hov) and pal.text or pal.dim
+            local fade = clamp((math.abs(wrap180(a - 180)) - 25) / 110, 0, .8)
+            lbl.TextTransparency = on and 0 or (hov and math.min(fade, .1) or fade)
+            local sp = d.spokes[i]
+            local b = a + step / 2
+            local br = math.rad(b)
+            sp.Position = UDim2.fromOffset(WH_R + mid * math.cos(br), WH_R + mid * math.sin(br))
+            sp.Rotation = b
+            sp.BackgroundColor3 = pal.outline
+        end
+        local tickStep = step / 4
+        for j, t in ipairs(d.ticks) do
+            local a = 180 + (j - 1) * tickStep - rot
+            local r = math.rad(a)
+            t.Position = UDim2.fromOffset(WH_R + (WH_R - 12) * math.cos(r), WH_R + (WH_R - 12) * math.sin(r))
+            t.Rotation = a
+            t.BackgroundColor3 = (j - 1) % 4 == 0 and XGOLD or XSNOW
+        end
+        d.rimGrad.Rotation = 35 - (rot % 360)
+        -- the lens and pointer glow brighter while the dial is moving
+        local moving = d.drag or d.mode ~= nil
+        if moving ~= d.wasMoving then
+            d.wasMoving = moving
+            tween(d.lensGlow, .25, { BackgroundTransparency = moving and .78 or .9 })
+            tween(d.ptrGlow, .25, { BackgroundTransparency = moving and .6 or .78 })
+            if moving then
+                d.shown = (self._tab ~= nil and table.find(self._tabs, self._tab)) or live
+            end
+        end
+        -- the page follows the dial: the tab passing the pointer is shown at once, and its page slides with the turn
+        -- (down as the names move down), fading through the veil around the half-way point between two tabs
+        local veil = self._wVeil
+        if moving then
+            if live ~= d.shown then
+                d.shown = live
+                local tab = self._tabs[live]
+                local target = tab ~= nil and (tab._lastPage or tab._pages[1]) or nil
+                if target ~= nil and target ~= self._page then
+                    local old = self._page
+                    if old ~= nil and old._scroll ~= nil then old._scroll.Position = UDim2.fromOffset(0, 0) end
+                    d.landing = true
+                    task.spawn(function() self:_openPage(target) end)
+                    d.landing = false
+                elseif tab ~= nil and target == nil then
+                    self:_showTab(tab)
+                end
+            end
+            local fr = rot / step
+            local frac = fr - math.floor(fr + .5)
+            local sc = self._page ~= nil and self._page._scroll or nil
+            if sc ~= nil then sc.Position = UDim2.fromOffset(0, frac * 150) end
+            if veil ~= nil then veil.BackgroundTransparency = 1 - math.min(1, math.abs(frac) * 2.2) * .8 end
+            d.following = true
+        elseif d.following then
+            d.following = false
+            local sc = self._page ~= nil and self._page._scroll or nil
+            if sc ~= nil then tween(sc, .22, { Position = UDim2.fromOffset(0, 0) }) end
+            if veil ~= nil then tween(veil, .22, { BackgroundTransparency = 1 }) end
+        end
+        if live ~= d.live then
+            local first = d.live == nil
+            d.live = live
+            local tab = self._tabs[live]
+            d.hubName.Text = tab ~= nil and tab.Label or ""
+            d.hubCount.Text = string.format("%d / %d", live, n)
+            -- the pointer clicks as a name passes it
+            if not first then
+                d.ptr.Rotation = 62
+                tween(d.ptr, .2, { Rotation = 45 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+            end
+        end
+    end
+
+    -- (re)make one name and one spoke per tab, four ticks per tab; keeps the tab that is at the pointer
+    function SWheel:_wheelSlots()
+        local d = self._dial
+        if d == nil then return end
+        local keep = 1
+        if self._tab ~= nil then keep = table.find(self._tabs, self._tab) or 1 elseif d.live ~= nil then keep = d.live end
+        for _, o in ipairs(d.objs) do pcall(function() o:Destroy() end) end
+        d.objs, d.labels, d.spokes, d.ticks = {}, {}, {}, {}
+        local n = #self._tabs
+        for i, tab in ipairs(self._tabs) do
+            local lbl = mk("TextLabel", { AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(128, 26), BackgroundTransparency = 1, BorderSizePixel = 0,
+                Text = tab.Label, TextSize = 13, Font = FM, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 9 }, d.holder)
+            local sp = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(WH_R - WH_HUB - 36, 1), BackgroundTransparency = .35, BorderSizePixel = 0, ZIndex = 7 }, d.holder)
+            d.labels[i], d.spokes[i] = lbl, sp
+            d.objs[#d.objs + 1] = lbl
+            d.objs[#d.objs + 1] = sp
+        end
+        for j = 1, n * 4 do
+            local t = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(j % 4 == 1 and 14 or 7, j % 4 == 1 and 2 or 1), BackgroundTransparency = j % 4 == 1 and 0 or .45, BorderSizePixel = 0, ZIndex = 7 }, d.holder)
+            d.ticks[j] = t
+            d.objs[#d.objs + 1] = t
+        end
+        d.step = n > 0 and 360 / n or 360
+        d.rot, d.mode, d.vel, d.live = (math.min(keep, math.max(n, 1)) - 1) * d.step, nil, 0, nil
+        self:_wheelRender()
+    end
+
+    function SWheel:_relayout()
+        local gui = self._gui
+        local vw, vh = gui.AbsoluteSize.X, gui.AbsoluteSize.Y
+        if vw <= 0 or vh <= 0 then
+            local cam = workspace.CurrentCamera
+            if cam == nil then return end
+            vw, vh = cam.ViewportSize.X, cam.ViewportSize.Y
+        end
+        if vw <= 0 or vh <= 0 then return end
+        -- no scaling unless the window does not fit: a fractional UIScale is what makes text blurry
+        local k = clamp(math.min(1, (vw - 24) / WH_W, (vh - 24) / WH_H), .5, 1)
+        k = math.floor(k * 20) / 20
+        self._k = k
+        self._uiscale.Scale = k
+        local sw, sh = vw / k, vh / k
+        self._stage.Size = UDim2.fromOffset(sw, sh)
+        local w = math.floor(math.min(self._w or WH_W, sw - 24) / 2) * 2
+        local h = math.floor(math.min(self._h or WH_H, sh - 24) / 2) * 2
+        self._win.Size = UDim2.fromOffset(w, h)
+        self._g = { sw = sw, sh = sh, cx = sw / 2, cy = sh / 2, setW = (w - WH_SIDE - 56) / 2, panelW = 0 }
+        if self._moved then
+            self:_clampWin()
+        else
+            self._win.Position = UDim2.fromOffset(math.floor(sw / 2), math.floor(sh / 2))
+        end
+        if self._placeBody then self._placeBody() end
+        self:_closePopup()
+    end
+
+    -- a tab is a name on the dial; its pages are pills over the page area
+    function SWheel:AddTab(o)
+        o = o or {}
+        local tab = setmetatable({ _menu = self, Label = tostring(o.Label or "Tab"), Icon = o.Icon or false, _pages = {} }, STab)
+        local n = #self._tabs + 1
+        tab._tint = function() end -- the dial shows which tab is open
+        local pills = mk("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0,
+            Visible = false, LayoutOrder = 1 + n }, self._nav)
+        mk("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, pills)
+        tab._sub = pills
+        self._tabs[n] = tab
+        self:_wheelSlots()
+        return tab
+    end
+
+    function SWheel:_showTab(tab)
+        local changed = self._wShown ~= tab
+        self._wShown = tab
+        SMatcha._showTab(self, tab)
+        if self._wTitle ~= nil then
+            self._wTitle.Text = tab ~= nil and tab.Label or ""
+            local idx = tab ~= nil and table.find(self._tabs, tab) or nil
+            self._wCount.Text = idx ~= nil and string.format("%d / %d", idx, #self._tabs) or ""
+            if changed and tab ~= nil then
+                -- the new name fades in and its bar grows out
+                self._wTitle.TextTransparency = 1
+                tween(self._wTitle, .3, { TextTransparency = 0 })
+                self._wBar.Size = UDim2.fromOffset(0, 3)
+                tween(self._wBar, .4, { Size = UDim2.fromOffset(28, 3) })
+            end
+        end
+        local d = self._dial
+        if d == nil or tab == nil or d.landing or d.drag or d.mode ~= nil then return end
+        -- a tab opened some other way (the first open, a dialog page): turn the dial to it
+        local idx = table.find(self._tabs, tab)
+        if idx ~= nil and idx ~= d.live then self:_wheelTurnTo(idx, not self.Visible) end
+    end
+
+    -- page chips: a rounded chip per page; the open one is filled with the accent blend and dark text
+    function SWheel:_makePageRow(tab, page)
+        local m = self
+        local btn = mk("TextButton", { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BorderSizePixel = 0, BackgroundTransparency = 1,
+            Text = "", AutoButtonColor = false, LayoutOrder = #tab._pages }, tab._sub)
+        local bg = mk("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 1 }, btn)
+        corner(bg, 13)
+        local lbl = mk("TextLabel", { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = page.Label,
+            TextSize = 12, Font = FM, ZIndex = 2 }, btn)
+        mk("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, lbl)
+        local st = mk("UIStroke", { Thickness = 1 }, bg)
+        local grad = m:_grad(bg, "Main")
+        local row = { btn = btn, sel = { Visible = false } }
+        local hot = false
+        function row.tint()
+            local on = m._page == page
+            if grad then grad.Enabled = on end
+            bg.BackgroundColor3 = on and m._pal.fill or m._pal.sel
+            bg.BackgroundTransparency = on and 0 or (hot and .2 or .55)
+            lbl.TextColor3 = on and XSNOW or ((hot and m._pal.text) or m._pal.dim)
+            lbl.Font = on and FB or FM
+            st.Color = hot and not on and m._pal.acc or m._pal.outline
+            st.Transparency = on and 1 or (hot and .3 or .55)
+        end
+        row.tint()
+        self:_onTheme(row, row.tint)
+        btn.MouseEnter:Connect(function() hot = true row.tint() end)
+        btn.MouseLeave:Connect(function() hot = false row.tint() end)
+        btn.Activated:Connect(function() task.spawn(function() m:_openPage(page) end) end)
+        page._row = row
+        if #tab._pages > 1 then self:_showTab(self._tab) end
+    end
+
+    -- the page host: a bit more room at the edges and a thinner scroll bar; its widgets get the finishing pass below
+    function SWheel:_makeHost(page)
+        local sc = SLite._makeHost(self, page)
+        sc.ScrollBarThickness = 2
+        sc.ScrollBarImageTransparency = .25
+        local pad = sc:FindFirstChildOfClass("UIPadding")
+        if pad ~= nil then
+            pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight, pad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 16), UDim.new(0, 14), UDim.new(0, 18)
+        end
+        self:_stylePage(sc)
+        for _, col in ipairs(page._cols or {}) do
+            local lay = col:FindFirstChildOfClass("UIListLayout")
+            if lay ~= nil then lay.Padding = UDim.new(0, 0) end
+        end
+        page._wRuns = {}
+        return sc
+    end
+
+    -- cards: rounder, lit from the top, an outline that warms up under the pointer, and a header with an accent bar
+    function SWheel:_sectionHost(sec)
+        local card = SLite._sectionHost(self, sec)
+        local m = self
+        local c = card:FindFirstChildOfClass("UICorner")
+        if c ~= nil then c.CornerRadius = UDim.new(0, 12) end
+        mk("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(196, 198, 212)) }, card)
+        local pad = card:FindFirstChildOfClass("UIPadding")
+        if pad ~= nil then pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 6), UDim.new(0, 10) end
+        local st = card:FindFirstChildOfClass("UIStroke")
+        if st ~= nil then
+            st.Transparency = .45
+            card.MouseEnter:Connect(function() if not card:GetAttribute("KHRun") then tween(st, .2, { Color = m._pal.acc, Transparency = .55 }) end end)
+            card.MouseLeave:Connect(function() if not card:GetAttribute("KHRun") then tween(st, .2, { Color = m._pal.outline, Transparency = .45 }) end end)
+        end
+        -- the gap above the card is a spacer of its own (the column's layout has none), so folded neighbours can close up
+        card:SetAttribute("KHCard", true)
+        card.LayoutOrder = sec._order * 2
+        local spacer = mk("Frame", { Size = UDim2.new(1, 0, 0, 12), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false,
+            LayoutOrder = sec._order * 2 - 1 }, card.Parent)
+        self._wBits = self._wBits or setmetatable({}, { __mode = "k" })
+        self._wBits[card] = { spacer = spacer, stroke = st }
+        local page = sec._page
+        card:GetPropertyChangedSignal("AbsolutePosition"):Connect(function() m:_wheelPlaceSoon(page) end)
+        card:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() m:_wheelPlaceSoon(page) end)
+        card:GetPropertyChangedSignal("Visible"):Connect(function() m:_wheelRunsSoon(page) end)
+        self:_wheelRunsSoon(page)
+        -- the section's header is added right after this returns
+        local conn
+        conn = card.ChildAdded:Connect(function(ch)
+            if ch:IsA("Frame") and ch.LayoutOrder == sec._order * 1000 and ch.Size.Y.Offset == 28 then
+                conn:Disconnect()
+                task.defer(function() pcall(m._wheelHeader, m, ch, card, sec) end)
+            end
+        end)
+        return card
+    end
+
+    -- which cards are folded, per account: "tab/page/section" -> true
+    local HttpS = game:GetService("HttpService")
+    local folded
+    local function foldFile() return (K.AccountDir or "kiciarebuild") .. "/wheel_folded.json" end
+    local function loadFolded()
+        if folded ~= nil then return folded end
+        folded = {}
+        pcall(function()
+            local isf, rf = K.fn("isfile"), K.fn("readfile")
+            if isf and rf and isf(foldFile()) then
+                local t = HttpS:JSONDecode(rf(foldFile()))
+                if type(t) == "table" then folded = t end
+            end
+        end)
+        return folded
+    end
+    local function saveFolded()
+        pcall(function()
+            local wf = K.fn("writefile")
+            if wf then wf(foldFile(), HttpS:JSONEncode(folded or {})) end
+        end)
+    end
+    local FOLD_H = 44 -- a folded card: its padding and header only (every card starts folded; an opened one is stored as false)
+
+    function SWheel:_wheelHeader(head, card, sec)
+        local t = head:FindFirstChildOfClass("TextLabel")
+        if t ~= nil then
+            t.Position, t.Size, t.TextSize = UDim2.fromOffset(22, 8), UDim2.new(1, -28, 0, 18), 14
+        end
+        head.Size = UDim2.new(1, -8, 0, 34)
+        local bar = mk("Frame", { Position = UDim2.fromOffset(9, 10), Size = UDim2.fromOffset(4, 14), BorderSizePixel = 0 }, head)
+        corner(bar, 2)
+        self:_paint(bar, "BackgroundColor3", "fill")
+        local g = self:_grad(bar, "Main")
+        if g ~= nil then g.Rotation = 90 end
+        local line = mk("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 9, 1, 0), Size = UDim2.new(1, -18, 0, 1), BorderSizePixel = 0 }, head)
+        self:_paint(line, "BackgroundColor3", "outline")
+        mk("UIGradient", { Transparency = NumberSequence.new(.15, 1) }, line)
+        local bits = self._wBits and self._wBits[card]
+        local strip = cardSnow(head, 6)
+        -- the line between two cards of a run (on the lower card's top edge)
+        local divider = mk("Frame", { Position = UDim2.new(0, 4, 0, -6), Size = UDim2.new(1, -8, 0, 1), BorderSizePixel = 0, Visible = false, ZIndex = 6 }, head)
+        self:_paint(divider, "BackgroundColor3", "outline")
+        if bits ~= nil then bits.strip, bits.divider = strip, divider end
+        if card ~= nil and sec ~= nil then self:_wheelFold(head, card, sec, t, line) end
+    end
+
+    -- click a card's header to fold its features away under the title (a chevron shows which way); remembered per card
+    function SWheel:_wheelFold(head, card, sec, title, line)
+        local m = self
+        local chev = mk("Frame", { AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -10, 0, 17), Size = UDim2.fromOffset(12, 12),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3 }, head)
+        local bars = {}
+        for i, r in ipairs({ 45, -45 }) do
+            local b = mk("Frame", { AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, i == 1 and -2 or 2, .5, 0), Size = UDim2.fromOffset(7, 2),
+                Rotation = r, BorderSizePixel = 0, ZIndex = 3 }, chev)
+            corner(b, 1)
+            m:_paint(b, "BackgroundColor3", "dim")
+            bars[i] = b
+        end
+        -- while folded: how many features are inside
+        local count = text(m, head, "", 11, "dim", false)
+        count.AnchorPoint = Vector2.new(1, .5)
+        count.Position, count.Size = UDim2.new(1, -28, 0, 17), UDim2.fromOffset(60, 16)
+        count.TextXAlignment = Enum.TextXAlignment.Right
+        count.ZIndex = 3
+        count.Visible = false
+        local btn = mk("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 4 }, head)
+        btn.MouseEnter:Connect(function()
+            for _, b in ipairs(bars) do tween(b, .15, { BackgroundColor3 = m._pal.acc }) end
+            if title ~= nil then tween(title, .15, { TextColor3 = m._pal.acc }) end
+        end)
+        btn.MouseLeave:Connect(function()
+            for _, b in ipairs(bars) do tween(b, .15, { BackgroundColor3 = m._pal.dim }) end
+            if title ~= nil then tween(title, .15, { TextColor3 = m._pal.text }) end
+        end)
+        local lay = card:FindFirstChildOfClass("UIListLayout")
+        local page = sec._page
+        local key = tostring(page and page._tab and page._tab.Label or "") .. "/" .. tostring(page and page.Label or "") .. "/" .. tostring(sec._title)
+        local function scaleOf()
+            local a = head.AbsoluteSize.Y
+            return a > 0 and a / head.Size.Y.Offset or 1
+        end
+        local function features()
+            local n = 0
+            for _, c in ipairs(card:GetChildren()) do
+                if c ~= head and c:IsA("GuiObject") and c.Visible then n += 1 end
+            end
+            return n
+        end
+        local function setFold(on, animate)
+            card:SetAttribute("KHFolded", on)
+            m:_wheelRunsSoon(page)
+            if animate then tween(chev, .22, { Rotation = on and -90 or 0 }) else chev.Rotation = on and -90 or 0 end
+            if line ~= nil then line.Visible = not on end
+            count.Visible = on
+            if on then count.Text = string.format(K.T("%d items"), features()) end
+            if on then
+                local from = card.AbsoluteSize.Y / scaleOf()
+                card.ClipsDescendants = true
+                card.AutomaticSize = Enum.AutomaticSize.None
+                if animate and from > FOLD_H then
+                    card.Size = UDim2.new(1, 0, 0, from)
+                    tween(card, .26, { Size = UDim2.new(1, 0, 0, FOLD_H) })
+                else
+                    card.Size = UDim2.new(1, 0, 0, FOLD_H)
+                end
+            else
+                local function open()
+                    if card:GetAttribute("KHFolded") then return end
+                    card.AutomaticSize = Enum.AutomaticSize.Y
+                    card.Size = UDim2.new(1, 0, 0, 0)
+                    card.ClipsDescendants = false
+                end
+                if animate and lay ~= nil then
+                    local target = lay.AbsoluteContentSize.Y / scaleOf() + 16
+                    tween(card, .28, { Size = UDim2.new(1, 0, 0, target) }).Completed:Connect(open)
+                else
+                    open()
+                end
+            end
+        end
+        -- a card folded on load fills up after its header: keep the count right
+        card.ChildAdded:Connect(function()
+            task.defer(function()
+                if card:GetAttribute("KHFolded") then count.Text = string.format(K.T("%d items"), features()) end
+            end)
+        end)
+        btn.Activated:Connect(function()
+            local st = loadFolded()
+            local on = st[key] == false
+            st[key] = on
+            saveFolded()
+            setFold(on, true)
+        end)
+        if loadFolded()[key] ~= false then setFold(true, false) end
+    end
+
+    -- finishing pass over a page's widgets (now and as they are made): slider knobs become accent rings, toggle
+    -- tracks get a hairline, value boxes / dropdowns / key buttons get an outline that turns accent under the pointer
+    function SWheel:_stylePage(root)
+        local m = self
+        local function one(o)
+            if o.Parent == nil then return end
+            if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+                local f = FONT_MAP[o.Font]
+                if f ~= nil then o.Font = f end
+            end
+            if o:GetAttribute("KHWheelStyled") then return end
+            if o:IsA("Frame") then
+                local s, p = o.Size, o.Parent
+                if s.X.Scale == 0 and s.X.Offset == 14 and s.Y.Offset == 14 and o.AnchorPoint == Vector2.new(.5, .5)
+                    and p:IsA("Frame") and p.Size.Y.Offset == 5 then
+                    o:SetAttribute("KHWheelStyled", true)
+                    o.Size = UDim2.fromOffset(16, 16)
+                    local st = mk("UIStroke", { Thickness = 3 }, o)
+                    m:_paint(st, "Color", "acc")
+                    p.Size = UDim2.new(p.Size.X.Scale, p.Size.X.Offset, 0, 6)
+                elseif s.X.Scale == 0 and s.X.Offset == 44 and s.Y.Offset == 22 and o.AnchorPoint == Vector2.new(1, .5) then
+                    o:SetAttribute("KHWheelStyled", true)
+                    local st = mk("UIStroke", { Thickness = 1, Transparency = .45 }, o)
+                    m:_paint(st, "Color", "outline")
+                end
+            elseif (o:IsA("TextButton") or o:IsA("TextBox")) and o.Size.X.Scale == 0 and (o.Size.Y.Offset == 28 or o.Size.Y.Offset == 22) then
+                local c = o:FindFirstChildOfClass("UICorner")
+                if c == nil or o:FindFirstChildOfClass("UIStroke") ~= nil then return end
+                o:SetAttribute("KHWheelStyled", true)
+                c.CornerRadius = UDim.new(0, 7)
+                local st = mk("UIStroke", { Thickness = 1, Transparency = .3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+                m:_paint(st, "Color", "outline")
+                o.MouseEnter:Connect(function() tween(st, .15, { Color = m._pal.acc, Transparency = .15 }) end)
+                o.MouseLeave:Connect(function() tween(st, .15, { Color = m._pal.outline, Transparency = .3 }) end)
+            end
+        end
+        for _, o in ipairs(root:GetDescendants()) do pcall(one, o) end
+        -- widgets are built after their parent is placed and painted after that: look one frame later
+        self._trove:Connect(root.DescendantAdded, function(o)
+            task.defer(function() pcall(one, o) end)
+        end)
+    end
+
+    -- folded cards that touch in a column join into one block: no gap between them, one rounded frame round the whole
+    -- block (drawn behind the cards, which turn see-through), a thin line between them, and snow only on the top one.
+    -- Opening a card takes it out of the block. _wheelRunsSoon decides the blocks; _wheelPlaceSoon only moves the frames.
+    function SWheel:_wheelRunsSoon(page)
+        if page == nil or page._wRunQ then return end
+        page._wRunQ = true
+        task.defer(function()
+            page._wRunQ = false
+            pcall(self._wheelRuns, self, page)
+        end)
+    end
+
+    function SWheel:_wheelPlaceSoon(page)
+        if page == nil or page._wPlaceQ then return end
+        page._wPlaceQ = true
+        task.defer(function()
+            page._wPlaceQ = false
+            pcall(self._wheelPlace, self, page)
+        end)
+    end
+
+    function SWheel:_wheelRuns(page)
+        local sc, bitsOf = page._scroll, self._wBits
+        if sc == nil or page._cols == nil or bitsOf == nil then return end
+        for _, r in ipairs(page._wRuns or {}) do pcall(function() r.frame:Destroy() end) end
+        page._wRuns = {}
+        for _, col in ipairs(page._cols) do
+            local cards = {}
+            for _, c in ipairs(col:GetChildren()) do
+                if c:IsA("Frame") and c:GetAttribute("KHCard") then
+                    if c.Visible then
+                        cards[#cards + 1] = c
+                    else
+                        -- a hidden card (its section is switched off) must not leave its gap behind
+                        local bits = bitsOf[c]
+                        if bits ~= nil and bits.spacer ~= nil then bits.spacer.Visible = false end
+                    end
+                end
+            end
+            table.sort(cards, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
+            local i = 1
+            while i <= #cards do
+                local j = i
+                if cards[i]:GetAttribute("KHFolded") then
+                    while j < #cards and cards[j + 1]:GetAttribute("KHFolded") do j += 1 end
+                end
+                for n = i, j do
+                    local c, bits = cards[n], bitsOf[cards[n]]
+                    local inRun = j > i
+                    c:SetAttribute("KHRun", inRun)
+                    c.BackgroundTransparency = inRun and 1 or 0
+                    if bits ~= nil then
+                        -- no gap above the first card of a column, nor between two cards of a block
+                        if bits.spacer ~= nil then bits.spacer.Visible = n ~= 1 and not (inRun and n > i) end
+                        if bits.stroke ~= nil then bits.stroke.Transparency = inRun and 1 or .45 end
+                        if bits.strip ~= nil then bits.strip.Visible = not (inRun and n > i) end
+                        if bits.divider ~= nil then bits.divider.Visible = inRun and n > i end
+                    end
+                end
+                if j > i then
+                    local f = mk("Frame", { BorderSizePixel = 0, Active = false, ZIndex = 0 }, sc)
+                    self:_paint(f, "BackgroundColor3", "box")
+                    corner(f, 12)
+                    mk("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(196, 198, 212)) }, f)
+                    local st = mk("UIStroke", { Thickness = 1, Transparency = .45 }, f)
+                    self:_paint(st, "Color", "outline")
+                    page._wRuns[#page._wRuns + 1] = { frame = f, first = cards[i], last = cards[j] }
+                end
+                i = j + 1
+            end
+        end
+        self:_wheelPlaceSoon(page)
+    end
+
+    -- a block's frame sits in the page's scrolling frame (which has no layout), measured from the cards themselves
+    function SWheel:_wheelPlace(page)
+        local runs = page._wRuns
+        if runs == nil or #runs == 0 or page._cols == nil then return end
+        local wrap = page._cols[1].Parent
+        local wa = wrap.AbsolutePosition
+        for _, r in ipairs(runs) do
+            local a, z = r.first, r.last
+            if a.Parent ~= nil and z.Parent ~= nil and r.frame.Parent ~= nil then
+                -- screen pixels per menu pixel: the stage's scale times the window's (which grows from .965 as it opens)
+                local k = (self._k or 1) * (self._winScale ~= nil and self._winScale.Scale or 1)
+                if k > 0 then
+                    local top = a.AbsolutePosition.Y
+                    r.frame.Position = UDim2.fromOffset((a.AbsolutePosition.X - wa.X) / k, (top - wa.Y) / k)
+                    r.frame.Size = UDim2.fromOffset(a.AbsoluteSize.X / k, (z.AbsolutePosition.Y + z.AbsoluteSize.Y - top) / k)
+                end
+            end
+        end
+    end
+
+    -- a newly opened page slides up into place
+    function SWheel:_openPage(page)
+        local prev = self._page
+        SMatcha._openPage(self, page)
+        if self._destroyed or self._page ~= page or prev == page then return end
+        local sc = page._scroll
+        if sc == nil then return end
+        -- while the dial turns, the dial itself moves the page (see _wheelRender)
+        local d = self._dial
+        if d ~= nil and (d.drag or d.mode ~= nil) then return end
+        sc.Position = UDim2.fromOffset(0, 18)
+        tween(sc, .34, { Position = UDim2.fromOffset(0, 0) })
+    end
+    end)() -- own function (see above)
 end
 ;(function()
 K.Mark("shared hud")
